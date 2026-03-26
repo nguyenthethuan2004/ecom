@@ -1,0 +1,22 @@
+---
+description: Require verification runs after code changes in the ecom repo
+alwaysApply: true
+---
+
+# Verify after changes (required)
+
+## When
+
+After **every** edit in the project (especially `laravel/`), and **before** treating the task as complete, run the appropriate checks and report results.
+
+## Commands (PowerShell, from `laravel/`)
+
+- **PHP / Blade / backend:** `php artisan test` or `composer test`
+- **Vite / JS / CSS / `resources/`:** `npm run build`
+- **Diagnostics:** use the linter/diagnostics tool for files you changed when available
+
+Do not use `&&` in PowerShell; use `Set-Location …\laravel; …`
+
+## Details
+
+See the **verify-after-changes** skill (`.cursor/skills/verify-after-changes/SKILL.md`) for the full matrix and exceptions.

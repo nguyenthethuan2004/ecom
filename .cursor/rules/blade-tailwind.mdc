@@ -1,0 +1,31 @@
+---
+description: Quy tắc Blade + Tailwind CSS cho giao diện
+globs: "**/*.blade.php"
+alwaysApply: false
+---
+
+# Blade + Tailwind
+
+## Layout
+
+- Shop frontend: `@extends('layouts.shop')`
+- Admin panel: `@extends('layouts.admin')`
+- Responsive: mobile-first, dùng `sm:` → `md:` → `lg:` → `xl:`
+
+## Tailwind
+
+- Dùng utility classes, tránh custom CSS
+- Border radius: `rounded-lg` hoặc `rounded-xl`
+- Spacing nhất quán: `gap-4`, `p-5`, `mb-6`
+- Colors: `gray-*` cho text, `blue-600` cho primary, `red-600` cho danger
+
+## Alpine.js
+
+- Dùng `x-data` cho interactive component (dropdown, toggle, tabs)
+- Tránh inline JS dài, tách thành `x-data="componentName()"`
+
+## Kiểm tra sau khi sửa
+
+- Dùng browser MCP test visual
+- Kiểm tra responsive trên nhiều viewport
+- Chạy ReadLints kiểm tra lỗi

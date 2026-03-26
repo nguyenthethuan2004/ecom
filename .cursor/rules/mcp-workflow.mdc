@@ -1,0 +1,35 @@
+---
+description: Quy tắc sử dụng MCP servers khi code - tra docs, test browser
+alwaysApply: true
+---
+
+# MCP Workflow
+
+## Tra cứu docs với Context7
+
+Khi code với bất kỳ library/framework nào (Laravel, Tailwind, Alpine.js, ...), **luôn tra docs mới nhất** qua MCP context7 trước khi viết code:
+
+1. Gọi `resolve-library-id` để lấy library ID
+2. Gọi `query-docs` với library ID để lấy docs/code examples cập nhật
+
+```
+// Ví dụ: cần dùng Eloquent relationship
+resolve-library-id → query: "eloquent relationships", libraryName: "laravel"
+query-docs → libraryId: "/laravel/docs", query: "how to define hasMany relationship"
+```
+
+## Test với Browser MCP
+
+Sau khi sửa giao diện frontend, **luôn test trên browser**:
+
+1. `browser_navigate` đến trang vừa sửa
+2. `browser_snapshot` kiểm tra DOM structure
+3. `browser_take_screenshot` chụp ảnh xác nhận visual
+4. `browser_click` / `browser_fill` test tương tác nếu cần
+
+## Khi nào bắt buộc dùng MCP
+
+- Viết code dùng API/method không chắc chắn → tra Context7
+- Sửa giao diện Blade/CSS → test browser
+- Thêm feature mới với library → tra docs trước
+- Fix bug liên quan đến framework → kiểm tra docs version mới nhất

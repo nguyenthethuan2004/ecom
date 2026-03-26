@@ -1,0 +1,31 @@
+---
+description: Quy tắc code Laravel cho dự án ecommerce
+globs: "**/*.php"
+alwaysApply: false
+---
+
+# Laravel Conventions
+
+## Eloquent
+
+- Dùng eager loading (`with`) tránh N+1
+- Scope query logic vào Model thay vì Controller
+- Dùng `firstOrFail()` cho single record lookup
+
+## Controller
+
+- Thin controller, fat model
+- Validate bằng FormRequest khi form phức tạp
+- Return redirect với flash message sau POST
+
+## Blade
+
+- Dùng `@extends`, `@section`, `@include` cho layout
+- Component nhỏ tách partial (`partials/`)
+- Dùng `{{ }}` escape output, `{!! !!}` chỉ khi cần HTML
+
+## Route
+
+- Đặt tên route có namespace: `shop.products`, `admin.categories`
+- Group middleware: `auth`, `admin`
+- Dùng resource route khi CRUD đầy đủ
