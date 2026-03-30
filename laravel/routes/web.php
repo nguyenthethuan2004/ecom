@@ -94,6 +94,7 @@ Route::middleware(['auth', 'admin', 'admin.activity'])->prefix('admin')->name('a
     Route::put('shipping/{shipping}', [ShippingController::class, 'update'])->name('shipping.update');
     Route::delete('shipping/{shipping}', [ShippingController::class, 'destroy'])->name('shipping.destroy');
     Route::post('shipping/{shipping}/fees', [ShippingController::class, 'storeFee'])->name('shipping.fees.store');
+    Route::delete('shipping/{shipping}/fees/{fee}', [ShippingController::class, 'destroyFee'])->name('shipping.fees.destroy');
 
     // Reports
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');

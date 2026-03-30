@@ -11,7 +11,11 @@ class ShippingController extends Controller
 {
     public function index()
     {
-        $methods = ShippingMethod::withCount('fees')->get();
+        $methods = ShippingMethod::query()
+            ->with(['fees' => fn ($q) => $q->orderBy('province')])
+            ->withCount('fees')
+            ->get();
+
         return view('admin.shipping.index', compact('methods'));
     }
 
@@ -74,5 +78,25 @@ class ShippingController extends Controller
 
         return redirect()->route('admin.shipping.index')
             ->with('success', 'Phí vận chuyển đã được thêm.');
+    }
+
+    public function destroyFee(Request $request, ShippingMethod $shipping, ShippingFee $fee)
+    {
+        if ((int) $fee->shipping_method_id !== (int) $shipping->id) {
+            abort(404);
+        }
+
+        $province = $fee->province;
+        $fee->delete();
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'success' => true,
+                'message' => "Đã xóa phí vận chuyển cho \"{$province}\".",
+            ]);
+        }
+
+        return redirect()->route('admin.shipping.index')
+            ->with('success', 'Phí vận chuyển đã được xóa.');
     }
 }

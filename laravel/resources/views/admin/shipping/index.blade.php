@@ -71,7 +71,7 @@
 
                 {{-- Fee by province --}}
                 <div class="border-t pt-3">
-                    <p class="text-xs font-medium text-gray-500 mb-2">Phí theo tỉnh/thành ({{ $method->fees->count() }} tỉnh)</p>
+                    <p class="text-xs font-medium text-gray-500 mb-2">Phí theo tỉnh/thành ({{ $method->fees_count ?? $method->fees->count() }} tỉnh)</p>
                     <form action="{{ route('admin.shipping.fees.store', $method) }}" method="POST" class="flex gap-2">
                         @csrf
                         <input type="text" name="province" placeholder="Tỉnh/thành" required
@@ -80,6 +80,29 @@
                                class="w-28 border-gray-300 rounded-lg text-xs focus:ring-blue-500 focus:border-blue-500">
                         <button type="submit" class="bg-gray-700 text-white px-3 py-1 rounded-lg text-xs hover:bg-gray-800">Thêm</button>
                     </form>
+
+                    @if(($method->fees_count ?? $method->fees->count()) > 0)
+                        <div class="mt-3 space-y-2">
+                            @foreach($method->fees as $fee)
+                                <div data-delete-row class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-gray-50 border border-gray-100">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-semibold text-gray-700 truncate">{{ $fee->province }}</p>
+                                    </div>
+                                    <div class="flex items-center gap-3 flex-shrink-0">
+                                        <span class="text-xs font-semibold text-gray-900">{{ number_format($fee->fee, 0, ',', '.') }}₫</span>
+                                        <form action="{{ route('admin.shipping.fees.destroy', [$method, $fee]) }}" method="POST"
+                                              class="js-ajax-delete"
+                                              data-confirm="Xóa phí vận chuyển của &quot;{{ $fee->province }}&quot;?">
+                                            @csrf @method('DELETE')
+                                            <button class="text-red-500 hover:text-red-700 text-xs font-medium">Xóa</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="text-xs text-gray-400 mt-2 italic">Chưa có phí riêng theo tỉnh/thành</p>
+                    @endif
                 </div>
             </div>
         @empty
