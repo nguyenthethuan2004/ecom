@@ -65,6 +65,12 @@
                         $minPrice = $product->variants->min('price') ?? $product->base_price;
                         $maxPrice = $product->variants->max('price') ?? $product->base_price;
                         $defaultVariant = $product->variants->first(fn($v) => $v->stock > 0) ?? $product->variants->first();
+
+                        $defaultProductImage = $product->primaryImage?->image_url
+                            ?? $product->images->first()?->image_url
+                            ?? 'https://placehold.co/600x600/e2e8f0/94a3b8?text=No+Image';
+
+                        $initialImage = $defaultVariant?->image_url ?: $defaultProductImage;
                     @endphp
                     <div class="flex items-baseline gap-2">
                         <span class="text-3xl font-bold text-red-600" x-text="formatPrice(selectedPrice || {{ $minPrice }})"></span>
@@ -80,7 +86,7 @@
                         <h3 class="text-sm font-semibold text-gray-700 mb-2">Phân loại</h3>
                         <div class="flex flex-wrap gap-2">
                             @foreach($product->variants as $variant)
-                                <button @click="selectVariant({{ $variant->id }}, {{ $variant->price }}, {{ $variant->stock }}, '{{ $variant->name }}')"
+                                <button @click="selectVariant({{ $variant->id }}, {{ (float) $variant->price }}, {{ $variant->stock }}, @js($variant->name), @js($variant->image_url))"
                                         class="px-4 py-2 rounded-lg border text-sm font-medium transition"
                                         :class="selectedVariant === {{ $variant->id }}
                                             ? 'border-blue-500 bg-blue-50 text-blue-700'
@@ -256,13 +262,15 @@ function productDetail() {
         selectedVariant: @json($defaultVariant?->id),
         selectedPrice: @json((float) ($defaultVariant?->price ?? ($product->variants->min('price') ?? $product->base_price))),
         currentStock: @json((int) ($defaultVariant?->stock ?? 0)),
-        selectedImage: '{{ $product->primaryImage?->image_url ?? $product->images->first()?->image_url ?? "https://placehold.co/600x600/e2e8f0/94a3b8?text=No+Image" }}',
+        defaultProductImage: @js($defaultProductImage),
+        selectedImage: @js($initialImage),
         qty: 1,
-        selectVariant(id, price, stock, name) {
+        selectVariant(id, price, stock, name, imageUrl) {
             if (stock <= 0) return;
             this.selectedVariant = id;
             this.selectedPrice = price;
             this.currentStock = stock;
+            this.selectedImage = imageUrl || this.defaultProductImage;
             this.qty = 1;
         },
         formatPrice(price) {

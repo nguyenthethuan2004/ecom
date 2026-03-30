@@ -2,14 +2,23 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
+use App\Support\PublicStorage;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class ProductVariant extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['product_id', 'sku', 'name', 'price', 'cost_price', 'is_active'];
+    protected $fillable = [
+        'product_id',
+        'sku',
+        'name',
+        'price',
+        'cost_price',
+        'is_active',
+        'image_path',
+    ];
 
     protected $casts = [
         'price'      => 'decimal:2',
@@ -27,5 +36,10 @@ class ProductVariant extends Model
     public function getStockAttribute(): int
     {
         return $this->inventory?->quantity ?? 0;
+    }
+
+    public function getImageUrlAttribute(): ?string
+    {
+        return PublicStorage::url($this->image_path);
     }
 }

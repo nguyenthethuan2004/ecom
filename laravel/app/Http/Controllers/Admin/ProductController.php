@@ -10,6 +10,7 @@ use App\Models\Inventory;
 use App\Models\Product;
 use App\Models\ProductVariant;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -79,20 +80,28 @@ class ProductController extends Controller
             }
 
             if ($request->has('variants')) {
-                foreach ($request->variants as $variant) {
+                foreach ($request->input('variants', []) as $i => $variant) {
                     if (! empty($variant['name']) && $variant['price'] !== '' && $variant['price'] !== null) {
                         $sku = $this->uniqueSku($variant['sku'] ?? null);
+
+                        $imagePath = null;
+                        $imageFile = $request->file("variants.{$i}.image");
+                        if ($imageFile instanceof UploadedFile) {
+                            $imagePath = $imageFile->store('products/variants', 'public');
+                        }
+
                         $pv = $product->variants()->create([
                             'sku' => $sku,
                             'name' => $variant['name'],
                             'price' => $variant['price'],
                             'cost_price' => $variant['cost_price'] ?? 0,
                             'is_active' => true,
+                            'image_path' => $imagePath,
                         ]);
 
                         Inventory::create([
                             'product_variant_id' => $pv->id,
-                            'quantity' => $variant['quantity'] ?? 0,
+                            'quantity' => (int) ($variant['quantity'] ?? 0),
                             'low_stock_threshold' => 5,
                         ]);
                     }
@@ -130,7 +139,11 @@ class ProductController extends Controller
 
             $product->update($data);
 
-            $this->syncProductVariants($product, $request->input('variants', []));
+            $this->syncProductVariants(
+                $product,
+                $request->input('variants', []),
+                $request->file('variants', []) ?? []
+            );
 
             $product->attributes()->delete();
             foreach ($request->input('attributes', []) as $attr) {
@@ -181,9 +194,16 @@ class ProductController extends Controller
     public function destroy(Request $request, Product $product)
     {
         $name = $product->name;
+        $product->loadMissing(['images', 'variants']);
+
         foreach ($product->images as $img) {
             $this->deleteStoredImageFile($img->image_path);
         }
+
+        foreach ($product->variants as $variant) {
+            $this->deleteStoredImageFile($variant->image_path);
+        }
+
         $product->delete();
 
         if ($request->expectsJson() || $request->ajax()) {
@@ -200,32 +220,48 @@ class ProductController extends Controller
     /**
      * @param  array<int, array<string, mixed>>  $rows
      */
-    private function syncProductVariants(Product $product, array $rows): void
+    private function syncProductVariants(Product $product, array $rows, array $variantFiles = []): void
     {
-        $rows = array_values(array_filter(
+        // Keep original indexes to align with uploaded files: variants[<idx>][image]
+        $rows = array_filter(
             $rows,
             fn ($r) => is_array($r) && ! empty($r['name']) && $r['price'] !== '' && $r['price'] !== null
-        ));
+        );
 
         $submittedIds = collect($rows)->pluck('id')->filter()->map(fn ($x) => (int) $x)->all();
 
         $product->variants()->whereNotIn('id', $submittedIds)->each(function (ProductVariant $v) {
+            $this->deleteStoredImageFile($v->image_path);
             $v->delete();
         });
 
-        foreach ($rows as $row) {
+        foreach ($rows as $i => $row) {
             $existingId = isset($row['id']) ? (int) $row['id'] : null;
             $sku = $this->uniqueSku($row['sku'] ?? null, $existingId);
+
+            $file = $variantFiles[$i]['image'] ?? null;
+            $newImagePath = null;
+            if ($file instanceof UploadedFile) {
+                $newImagePath = $file->store('products/variants', 'public');
+            }
 
             if ($existingId) {
                 $pv = ProductVariant::where('product_id', $product->id)->whereKey($existingId)->first();
                 if ($pv) {
-                    $pv->update([
+                    $update = [
                         'sku' => $sku,
                         'name' => $row['name'],
                         'price' => $row['price'],
                         'cost_price' => $row['cost_price'] ?? 0,
-                    ]);
+                    ];
+
+                    if ($newImagePath) {
+                        $this->deleteStoredImageFile($pv->image_path);
+                        $update['image_path'] = $newImagePath;
+                    }
+
+                    $pv->update($update);
+
                     $inv = $pv->inventory;
                     if ($inv) {
                         $inv->update(['quantity' => (int) ($row['quantity'] ?? 0)]);
@@ -247,6 +283,7 @@ class ProductController extends Controller
                 'price' => $row['price'],
                 'cost_price' => $row['cost_price'] ?? 0,
                 'is_active' => true,
+                'image_path' => $newImagePath,
             ]);
 
             Inventory::create([

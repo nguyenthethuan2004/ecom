@@ -51,6 +51,7 @@ class ProductRequest extends FormRequest
             'variants.*.price'  => 'required_with:variants|numeric|min:0',
             'variants.*.cost_price' => 'nullable|numeric|min:0',
             'variants.*.quantity' => 'nullable|integer|min:0',
+            'variants.*.image'  => 'nullable|image|max:4096',
             'image_urls'        => 'nullable|array',
             'image_urls.*'      => 'nullable|url|max:2000',
             'download_remote_images' => 'sometimes|boolean',

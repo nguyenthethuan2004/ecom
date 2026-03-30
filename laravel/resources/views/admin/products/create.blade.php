@@ -138,7 +138,13 @@
                                 <input type="number" :name="`variants[${i}][quantity]`" x-model="v.quantity" min="0"
                                        class="mt-1 w-full border-gray-300 rounded-lg text-sm focus:ring-blue-500 focus:border-blue-500">
                             </div>
-                            <div class="md:col-span-3 flex items-end">
+                            <div class="md:col-span-3">
+                                <label class="text-xs font-medium text-gray-500">Ảnh biến thể</label>
+                                <input type="file" :name="`variants[${i}][image]`" accept="image/*"
+                                       class="mt-1 block w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-medium file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                                <p class="text-xs text-gray-400 mt-1">Tuỳ chọn: ảnh đại diện cho biến thể (ví dụ: màu sắc).</p>
+                            </div>
+                            <div class="md:col-span-4 flex items-end justify-end">
                                 <button type="button" @click="variants.splice(i, 1)"
                                         class="text-red-500 hover:text-red-700 text-sm flex items-center gap-1">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
