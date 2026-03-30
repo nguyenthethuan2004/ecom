@@ -744,6 +744,7 @@ class DemoDataSeeder extends Seeder
             $summer,
             $admin
         );
+
     }
 
     /**
