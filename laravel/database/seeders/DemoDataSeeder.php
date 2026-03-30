@@ -1075,24 +1075,36 @@ class DemoDataSeeder extends Seeder
             default => [$final],
         };
 
+        // If $placedAt is provided, keep it.
+        // Otherwise, spread orders across a wider date range (avoid too many orders on "today").
         $base = $placedAt !== null
             ? $placedAt->copy()
-            : Carbon::now()->subDays(random_int(2, 20));
+            : Carbon::now()->subDays(random_int(7, 365));
+
         $prev = null;
         foreach ($chain as $idx => $st) {
-            OrderStatusHistory::create([
+            $history = OrderStatusHistory::create([
                 'order_id' => $order->id,
                 'user_id' => $actor->id,
                 'from_status' => $prev?->value,
                 'to_status' => $st->value,
                 'note' => $idx === 0 ? 'Đặt hàng thành công' : 'Cập nhật trạng thái',
+            ]);
+
+            // IMPORTANT: OrderStatusHistory::$fillable does not include timestamps.
+            DB::table('order_status_histories')->where('id', $history->id)->update([
                 'created_at' => $base->copy()->addMinutes($idx * 45),
                 'updated_at' => $base->copy()->addMinutes($idx * 45),
             ]);
+
             $prev = $st;
         }
 
-        $order->update(['created_at' => $base, 'updated_at' => $base->copy()->addHours(6)]);
+        // IMPORTANT: Order::$fillable does not include timestamps.
+        DB::table('orders')->where('id', $order->id)->update([
+            'created_at' => $base,
+            'updated_at' => $base->copy()->addHours(6),
+        ]);
     }
 
     /** @param  array<int, User>  $customers */
