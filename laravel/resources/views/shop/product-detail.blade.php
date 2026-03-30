@@ -56,7 +56,7 @@
                     </div>
                     <span class="text-sm text-gray-500">{{ number_format($avgRating, 1) }} ({{ $totalReviews }} đánh giá)</span>
                     <span class="text-sm text-gray-400">|</span>
-                    <span class="text-sm text-gray-500">{{ number_format($product->views) }} lượt xem</span>
+                    <span class="text-sm text-gray-500">{{ number_format($product->views, 0, '.', ',') }} lượt xem</span>
                 </div>
 
                 {{-- Price --}}

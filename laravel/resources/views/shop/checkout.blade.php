@@ -286,7 +286,7 @@
                         <div class="flex justify-between text-sm">
                             <span class="text-gray-600">Phí vận chuyển</span>
                             <span class="font-medium" x-text="formatMoney(shippingFee)">
-                                {{ number_format($shippingMethods->first()?->base_fee ?? 0, 0, ',', '.') }}₫
+                                {{ number_format($shippingMethods->first()?->base_fee ?? 0, 0, '.', ',') }}₫
                             </span>
                         </div>
                         <div class="flex justify-between text-sm" x-show="discount > 0">
@@ -296,7 +296,7 @@
                         <div class="border-t border-gray-200 pt-3 flex justify-between">
                             <span class="text-base font-semibold text-gray-900">Tổng cộng</span>
                             <span class="text-xl font-bold text-red-600" x-text="formatMoney(total)">
-                                {{ number_format($subtotal + ($shippingMethods->first()?->base_fee ?? 0), 0, ',', '.') }}₫
+                                {{ number_format($subtotal + ($shippingMethods->first()?->base_fee ?? 0), 0, '.', ',') }}₫
                             </span>
                         </div>
                     </div>

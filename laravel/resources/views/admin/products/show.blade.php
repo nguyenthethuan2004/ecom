@@ -97,7 +97,7 @@
                     {{ $product->is_active ? 'Đang bán' : 'Ẩn' }}
                 </span>
             </div>
-            <div class="flex justify-between text-sm"><span class="text-gray-500">Lượt xem</span><span class="font-medium">{{ number_format($product->views) }}</span></div>
+            <div class="flex justify-between text-sm"><span class="text-gray-500">Lượt xem</span><span class="font-medium">{{ number_format($product->views, 0, '.', ',') }}</span></div>
             <div class="flex justify-between text-sm"><span class="text-gray-500">Ngày tạo</span><span>{{ $product->created_at->format('d/m/Y') }}</span></div>
         </div>
     </div>

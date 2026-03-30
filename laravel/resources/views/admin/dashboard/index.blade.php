@@ -13,7 +13,7 @@
         </div>
         <div>
             <p class="text-sm text-gray-500">Đơn hàng hôm nay</p>
-            <p class="text-2xl font-bold text-gray-800">{{ number_format($stats['total_orders_today']) }}</p>
+            <p class="text-2xl font-bold text-gray-800">{{ number_format($stats['total_orders_today'], 0, '.', ',') }}</p>
         </div>
     </div>
 
@@ -49,7 +49,7 @@
         </div>
         <div>
             <p class="text-sm text-gray-500">Đơn chờ xử lý</p>
-            <p class="text-2xl font-bold text-gray-800">{{ number_format($stats['pending_orders']) }}</p>
+            <p class="text-2xl font-bold text-gray-800">{{ number_format($stats['pending_orders'], 0, '.', ',') }}</p>
         </div>
     </div>
 </div>
@@ -70,7 +70,7 @@
                     <span class="w-6 h-6 rounded-full bg-blue-600 text-white text-xs flex items-center justify-center font-bold flex-shrink-0">{{ $i + 1 }}</span>
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-medium text-gray-800 truncate">{{ $product->product_name }}</p>
-                        <p class="text-xs text-gray-500">{{ number_format($product->total_sold) }} đã bán</p>
+                        <p class="text-xs text-gray-500">{{ number_format($product->total_sold, 0, '.', ',') }} đã bán</p>
                     </div>
                     <p class="text-sm font-semibold text-green-600 flex-shrink-0">{{ number_format($product->revenue, 0, ',', '.') }}₫</p>
                 </div>
