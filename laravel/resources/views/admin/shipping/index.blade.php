@@ -59,10 +59,49 @@
                         </span>
                         <form action="{{ route('admin.shipping.destroy', $method) }}" method="POST" class="js-ajax-delete" data-confirm="Xóa phương thức này?">
                             @csrf @method('DELETE')
-                            <button class="text-red-500 hover:text-red-700 text-xs">Xóa</button>
+                            <button class="text-red-500 hover:text-red-700 text-xs font-medium">Xóa</button>
                         </form>
                     </div>
                 </div>
+
+                <details class="mt-3">
+                    <summary class="cursor-pointer text-xs font-medium text-blue-600 hover:text-blue-800">Chỉnh sửa phương thức</summary>
+                    <form action="{{ route('admin.shipping.update', $method) }}" method="POST" class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3">
+                        @csrf @method('PUT')
+
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Tên phương thức *</label>
+                            <input type="text" name="name" required value="{{ $method->name }}"
+                                   class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Mô tả</label>
+                            <textarea name="description" rows="2"
+                                      class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm">{{ $method->description }}</textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium text-gray-600 mb-1">Phí cơ bản (₫)</label>
+                            <input type="number" name="base_fee" min="0" value="{{ (float) $method->base_fee }}"
+                                   class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm">
+                        </div>
+
+                        <div class="flex items-end">
+                            <label class="inline-flex items-center gap-2 text-sm text-gray-700">
+                                <input type="checkbox" name="is_active" value="1" @checked($method->is_active)
+                                       class="rounded border-gray-300 text-blue-600">
+                                Đang hoạt động
+                            </label>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg text-sm hover:bg-blue-700 font-medium">
+                                Lưu thay đổi
+                            </button>
+                        </div>
+                    </form>
+                </details>
 
                 <div class="flex justify-between text-sm mb-3">
                     <span class="text-gray-500">Phí cơ bản:</span>
@@ -84,18 +123,35 @@
                     @if(($method->fees_count ?? $method->fees->count()) > 0)
                         <div class="mt-3 space-y-2">
                             @foreach($method->fees as $fee)
-                                <div data-delete-row class="flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-gray-50 border border-gray-100">
-                                    <div class="min-w-0">
-                                        <p class="text-xs font-semibold text-gray-700 truncate">{{ $fee->province }}</p>
-                                    </div>
-                                    <div class="flex items-center gap-3 flex-shrink-0">
-                                        <span class="text-xs font-semibold text-gray-900">{{ number_format($fee->fee, 0, ',', '.') }}₫</span>
-                                        <form action="{{ route('admin.shipping.fees.destroy', [$method, $fee]) }}" method="POST"
-                                              class="js-ajax-delete"
-                                              data-confirm="Xóa phí vận chuyển của &quot;{{ $fee->province }}&quot;?">
-                                            @csrf @method('DELETE')
-                                            <button class="text-red-500 hover:text-red-700 text-xs font-medium">Xóa</button>
-                                        </form>
+                                <div data-delete-row class="px-3 py-2 rounded-lg bg-gray-50 border border-gray-100">
+                                    <div class="flex items-center justify-between gap-3">
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-semibold text-gray-700 truncate">{{ $fee->province }}</p>
+                                        </div>
+                                        <div class="flex items-center gap-3 flex-shrink-0">
+                                            <span class="text-xs font-semibold text-gray-900">{{ number_format($fee->fee, 0, ',', '.') }}₫</span>
+
+                                            <details>
+                                                <summary class="cursor-pointer text-blue-600 hover:text-blue-800 text-xs font-medium">Sửa</summary>
+                                                <form action="{{ route('admin.shipping.fees.update', [$method, $fee]) }}" method="POST" class="mt-2 grid grid-cols-1 md:grid-cols-3 gap-2">
+                                                    @csrf @method('PUT')
+                                                    <input type="text" name="province" required value="{{ $fee->province }}"
+                                                           class="md:col-span-2 border-gray-300 rounded-lg text-xs focus:ring-blue-500 focus:border-blue-500">
+                                                    <input type="number" name="fee" min="0" required value="{{ (float) $fee->fee }}"
+                                                           class="border-gray-300 rounded-lg text-xs focus:ring-blue-500 focus:border-blue-500">
+                                                    <button type="submit" class="md:col-span-3 bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs hover:bg-blue-700 font-medium">
+                                                        Cập nhật
+                                                    </button>
+                                                </form>
+                                            </details>
+
+                                            <form action="{{ route('admin.shipping.fees.destroy', [$method, $fee]) }}" method="POST"
+                                                  class="js-ajax-delete"
+                                                  data-confirm="Xóa phí vận chuyển của &quot;{{ $fee->province }}&quot;?">
+                                                @csrf @method('DELETE')
+                                                <button class="text-red-500 hover:text-red-700 text-xs font-medium">Xóa</button>
+                                            </form>
+                                        </div>
                                     </div>
                                 </div>
                             @endforeach

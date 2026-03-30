@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ShippingMethod;
 use App\Models\ShippingFee;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class ShippingController extends Controller
 {
@@ -69,8 +70,13 @@ class ShippingController extends Controller
     public function storeFee(ShippingMethod $shipping)
     {
         $data = request()->validate([
-            'province' => 'required|string|max:100',
-            'fee'      => 'required|numeric|min:0',
+            'province' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('shipping_fees', 'province')->where(fn ($q) => $q->where('shipping_method_id', $shipping->id)),
+            ],
+            'fee' => 'required|numeric|min:0',
         ]);
         $data['shipping_method_id'] = $shipping->id;
 
@@ -78,6 +84,30 @@ class ShippingController extends Controller
 
         return redirect()->route('admin.shipping.index')
             ->with('success', 'Phí vận chuyển đã được thêm.');
+    }
+
+    public function updateFee(Request $request, ShippingMethod $shipping, ShippingFee $fee)
+    {
+        if ((int) $fee->shipping_method_id !== (int) $shipping->id) {
+            abort(404);
+        }
+
+        $data = $request->validate([
+            'province' => [
+                'required',
+                'string',
+                'max:100',
+                Rule::unique('shipping_fees', 'province')
+                    ->where(fn ($q) => $q->where('shipping_method_id', $shipping->id))
+                    ->ignore($fee->id),
+            ],
+            'fee' => 'required|numeric|min:0',
+        ]);
+
+        $fee->update($data);
+
+        return redirect()->route('admin.shipping.index')
+            ->with('success', 'Phí vận chuyển đã được cập nhật.');
     }
 
     public function destroyFee(Request $request, ShippingMethod $shipping, ShippingFee $fee)
