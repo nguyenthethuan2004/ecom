@@ -81,6 +81,16 @@
                         </div>
                     </form>
 
+                    <a href="{{ auth()->check() ? route('cart.index') : route('login') }}"
+                       class="relative p-2 text-gray-600 hover:text-blue-600 transition" title="Giỏ hàng">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 100 4 2 2 0 000-4z"/></svg>
+                        @if(($cartItemCount ?? 0) > 0)
+                            <span class="absolute -top-1 -right-1 bg-red-600 text-white text-[10px] font-bold rounded-full min-w-[18px] h-[18px] px-1 flex items-center justify-center leading-none">
+                                {{ $cartItemCount }}
+                            </span>
+                        @endif
+                    </a>
+
                     @auth
                         <a href="{{ route('profile.edit') }}" class="p-2 text-gray-600 hover:text-blue-600 transition" title="Tài khoản">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
@@ -133,6 +143,15 @@
             <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg flex items-center gap-2">
                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                 {{ session('success') }}
+            </div>
+        </div>
+    @endif
+
+    @if(session('error'))
+        <div class="max-w-7xl mx-auto px-4 mt-4">
+            <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg flex items-center gap-2">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-4a1 1 0 00-1 1v3a1 1 0 002 0V7a1 1 0 00-1-1zm0 8a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd"/></svg>
+                {{ session('error') }}
             </div>
         </div>
     @endif
@@ -210,6 +229,32 @@
             </div>
         </div>
     </footer>
+
+    <div id="ai-chat-widget-config"
+         data-enabled="{{ ($aiChatSetting?->is_enabled ?? true) ? '1' : '0' }}"
+         data-endpoint="{{ url('/api/chat') }}"
+         data-bot-name="{{ $aiChatSetting?->bot_name ?? ('Tro ly '.config('app.name')) }}"
+         data-greeting="{{ $aiChatSetting?->greeting ?? 'Xin chao! Minh co the ho tro thong tin san pham, don hang va giao hang cho ban.' }}"
+         data-placeholder="{{ $aiChatSetting?->placeholder ?? 'Nhap noi dung... (Enter gui, Shift+Enter xuong dong)' }}"
+         data-max-messages="{{ $aiChatSetting?->max_messages ?? 40 }}"
+         data-enable-streaming="{{ ($aiChatSetting?->enable_streaming ?? true) ? '1' : '0' }}"></div>
+    <script src="{{ asset('js/ai-chat-widget.js') }}" defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            if (!window.AIChatWidget) return;
+            var cfg = document.getElementById('ai-chat-widget-config');
+            if (cfg && cfg.dataset.enabled !== '1') return;
+
+            window.AIChatWidget.init({
+                endpoint: cfg ? cfg.dataset.endpoint : '/api/chat',
+                botName: cfg ? cfg.dataset.botName : 'Tro ly AI',
+                greeting: cfg ? cfg.dataset.greeting : 'Xin chao!',
+                placeholder: cfg ? cfg.dataset.placeholder : 'Nhap noi dung...',
+                maxMessages: cfg ? Number(cfg.dataset.maxMessages || 40) : 40,
+                enableStreaming: cfg ? cfg.dataset.enableStreaming === '1' : true
+            });
+        });
+    </script>
 
     @stack('scripts')
 </body>

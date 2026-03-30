@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CartController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -35,6 +36,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/profile/address/{address}/default', [ProfileController::class, 'setDefaultAddress'])->name('profile.address.default');
     Route::delete('/profile/address/{address}', [ProfileController::class, 'destroyAddress'])->name('profile.address.destroy');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    // Cart
+    Route::get('/gio-hang', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/gio-hang', [CartController::class, 'store'])->name('cart.store');
+    Route::patch('/gio-hang/{item}', [CartController::class, 'update'])->name('cart.update');
+    Route::delete('/gio-hang/{item}', [CartController::class, 'destroy'])->name('cart.destroy');
 
     // Checkout
     Route::post('/san-pham/{slug}/mua-ngay', [CheckoutController::class, 'buyNow'])->name('checkout.buy-now');
