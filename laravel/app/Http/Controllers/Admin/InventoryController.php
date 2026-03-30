@@ -8,6 +8,7 @@ use App\Models\StockMovement;
 use App\Models\Supplier;
 use App\Models\ProductVariant;
 use App\Enums\StockMovementType;
+use App\Http\Requests\Admin\StockAdjustmentRequest;
 use Illuminate\Http\Request;
 
 class InventoryController extends Controller
@@ -33,26 +34,30 @@ class InventoryController extends Controller
         return view('admin.inventory.show', compact('inventory', 'movements', 'suppliers'));
     }
 
-    public function addStock(Inventory $inventory)
+    public function addStock(StockAdjustmentRequest $request, Inventory $inventory)
     {
-        $data = request()->validate([
-            'type'       => 'required|in:import,adjustment,return',
-            'quantity'   => 'required|integer|min:1',
-            'supplier_id' => 'nullable|exists:suppliers,id',
-            'unit_cost'  => 'nullable|numeric|min:0',
-            'note'       => 'nullable|string|max:500',
-        ]);
+        $data = $request->validated();
 
         $data['inventory_id'] = $inventory->id;
         $data['user_id'] = auth()->id();
 
-        StockMovement::create($data);
+        $type = $data['type'];
+        $qty = (int) $data['quantity'];
 
-        if (in_array($data['type'], ['import', 'return'])) {
-            $inventory->increment('quantity', $data['quantity']);
+        // Business rules:
+        // - import/return: increase stock
+        // - export: decrease stock (only if enough stock)
+        // - adjustment: align actual count (increase only in this UI; use Inventory module for full adjustment)
+        if ($type === 'export') {
+            if ($inventory->quantity < $qty) {
+                return redirect()->back()->with('error', 'Không thể xuất kho vượt quá tồn hiện tại.');
+            }
+            $inventory->decrement('quantity', $qty);
         } else {
-            $inventory->increment('quantity', $data['quantity']);
+            $inventory->increment('quantity', $qty);
         }
+
+        StockMovement::create($data);
 
         return redirect()->route('admin.inventory.show', $inventory)
             ->with('success', 'Cập nhật kho thành công.');

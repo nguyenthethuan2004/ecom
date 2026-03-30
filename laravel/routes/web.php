@@ -71,6 +71,7 @@ Route::middleware(['auth', 'admin', 'admin.activity'])->prefix('admin')->name('a
     Route::get('inventory', [InventoryController::class, 'index'])->name('inventory.index');
     Route::get('inventory/{inventory}', [InventoryController::class, 'show'])->name('inventory.show');
     Route::post('inventory/{inventory}/stock', [InventoryController::class, 'addStock'])->name('inventory.add-stock');
+    Route::post('inventory/{inventory}/stock/export', [InventoryController::class, 'addStock'])->name('inventory.export-stock');
 
     // Orders
     Route::get('orders', [OrderController::class, 'index'])->name('orders.index');

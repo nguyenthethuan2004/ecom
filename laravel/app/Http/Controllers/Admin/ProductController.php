@@ -262,13 +262,13 @@ class ProductController extends Controller
 
                     $pv->update($update);
 
+                    // IMPORTANT: Do NOT overwrite inventory quantity from product edit form.
+                    // Inventory adjustments must go through Inventory module (stock movements).
                     $inv = $pv->inventory;
-                    if ($inv) {
-                        $inv->update(['quantity' => (int) ($row['quantity'] ?? 0)]);
-                    } else {
+                    if (! $inv) {
                         Inventory::create([
                             'product_variant_id' => $pv->id,
-                            'quantity' => (int) ($row['quantity'] ?? 0),
+                            'quantity' => 0,
                             'low_stock_threshold' => 5,
                         ]);
                     }
@@ -286,9 +286,11 @@ class ProductController extends Controller
                 'image_path' => $newImagePath,
             ]);
 
+            // For new variants added while editing a product, start inventory at 0.
+            // Stock must be managed via Inventory module.
             Inventory::create([
                 'product_variant_id' => $pv->id,
-                'quantity' => (int) ($row['quantity'] ?? 0),
+                'quantity' => 0,
                 'low_stock_threshold' => 5,
             ]);
         }

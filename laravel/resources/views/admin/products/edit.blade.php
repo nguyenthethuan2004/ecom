@@ -151,8 +151,9 @@
                             </div>
                             <div>
                                 <label class="text-xs font-medium text-gray-500">Tồn kho</label>
-                                <input type="number" :name="`variants[${i}][quantity]`" x-model="v.quantity" min="0"
-                                       class="mt-1 w-full border-gray-300 rounded-lg text-sm focus:ring-blue-500 focus:border-blue-500">
+                                <input type="number" x-model="v.quantity" disabled
+                                       class="mt-1 w-full border-gray-200 bg-gray-50 rounded-lg text-sm text-gray-500 cursor-not-allowed">
+                                <p class="text-xs text-gray-400 mt-1">Tồn kho không chỉnh ở đây. Vào <a class="text-blue-600 hover:text-blue-800" href="{{ route('admin.inventory.index') }}">Kho hàng</a> để nhập/xuất/điều chỉnh và có log.</p>
                             </div>
 
                             <div class="md:col-span-3">

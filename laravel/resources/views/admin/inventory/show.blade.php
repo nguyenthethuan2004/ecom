@@ -38,10 +38,12 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Loại giao dịch</label>
                 <select name="type" class="w-full border-gray-300 rounded-lg text-sm focus:ring-blue-500 focus:border-blue-500">
-                    <option value="import">Nhập kho</option>
-                    <option value="return">Nhập hàng trả về</option>
-                    <option value="adjustment">Điều chỉnh tồn kho</option>
+                    <option value="import">Nhập kho (+)</option>
+                    <option value="return">Nhập hàng trả về (+)</option>
+                    <option value="export">Xuất kho (-)</option>
+                    <option value="adjustment">Điều chỉnh (+)</option>
                 </select>
+                <p class="text-xs text-gray-400 mt-1">Không cho phép giảm tồn trực tiếp trong màn sửa sản phẩm. Giảm tồn phải qua &quot;Xuất kho&quot; hoặc khi phát sinh đơn hàng.</p>
             </div>
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1">Số lượng *</label>

@@ -134,9 +134,10 @@
                                        class="mt-1 w-full border-gray-300 rounded-lg text-sm focus:ring-blue-500 focus:border-blue-500">
                             </div>
                             <div>
-                                <label class="text-xs font-medium text-gray-500">Số lượng tồn kho</label>
+                                <label class="text-xs font-medium text-gray-500">Tồn kho ban đầu</label>
                                 <input type="number" :name="`variants[${i}][quantity]`" x-model="v.quantity" min="0"
                                        class="mt-1 w-full border-gray-300 rounded-lg text-sm focus:ring-blue-500 focus:border-blue-500">
+                                <p class="text-xs text-gray-400 mt-1">Chỉ dùng khi tạo mới để set tồn ban đầu. Sau đó mọi tăng/giảm phải qua module Kho hàng.</p>
                             </div>
                             <div class="md:col-span-3">
                                 <label class="text-xs font-medium text-gray-500">Ảnh biến thể</label>
