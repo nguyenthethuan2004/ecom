@@ -16,6 +16,9 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\ShippingController;
 use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\AiChatSettingController;
+use App\Http\Controllers\Admin\FinancialPeriodInputController;
+use App\Http\Controllers\Admin\ActivityLogController;
 use Illuminate\Support\Facades\Route;
 
 // Shop Frontend
@@ -43,7 +46,7 @@ Route::middleware('auth')->group(function () {
 });
 
 // Admin Routes
-Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'admin', 'admin.activity'])->prefix('admin')->name('admin.')->group(function () {
 
     // Dashboard
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
@@ -98,6 +101,14 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     // Menus
     Route::resource('menus', MenuController::class)->except(['show']);
 
+    // AI Chatbox
+    Route::get('ai-chat', [AiChatSettingController::class, 'index'])->name('ai-chat.index');
+    Route::put('ai-chat', [AiChatSettingController::class, 'update'])->name('ai-chat.update');
+
+    // Financial inputs (VAT đầu vào & chi phí theo kỳ) cho report
+    Route::put('reports/financial-input', [FinancialPeriodInputController::class, 'update'])
+        ->name('reports.financial-input.update');
+
     // Users
     Route::get('users', [UserController::class, 'index'])->name('users.index');
     Route::get('users/{user}', [UserController::class, 'show'])->name('users.show');
@@ -109,6 +120,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::post('reviews/{review}/approve', [ReviewController::class, 'approve'])->name('reviews.approve');
     Route::post('reviews/{review}/reject', [ReviewController::class, 'reject'])->name('reviews.reject');
     Route::delete('reviews/{review}', [ReviewController::class, 'destroy'])->name('reviews.destroy');
+
+    // Activity logs (Theo dõi)
+    Route::get('activity-logs', [ActivityLogController::class, 'index'])->name('activity-logs.index');
+    Route::get('activity-logs/{log}', [ActivityLogController::class, 'show'])->name('activity-logs.show');
 });
 
 require __DIR__.'/auth.php';
