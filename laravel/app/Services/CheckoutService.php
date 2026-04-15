@@ -8,6 +8,7 @@ use App\Enums\StockMovementType;
 use App\Models\Cart;
 use App\Models\Coupon;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\ShippingMethod;
 use App\Models\TaxConfig;
 use Illuminate\Support\Facades\DB;
@@ -18,14 +19,14 @@ class CheckoutService
     {
         $cart->load('items.productVariant.product.primaryImage', 'items.productVariant.product.coverImage', 'items.productVariant.inventory');
 
-        $subtotal = $cart->items->sum(fn($item) => $item->price * $item->quantity);
+        $subtotal = $cart->items->sum(fn ($item) => $item->price * $item->quantity);
         $shippingMethods = ShippingMethod::active()->get();
 
         return [
-            'cart'            => $cart,
-            'subtotal'        => $subtotal,
+            'cart' => $cart,
+            'subtotal' => $subtotal,
             'shippingMethods' => $shippingMethods,
-            'paymentMethods'  => PaymentMethod::cases(),
+            'paymentMethods' => PaymentMethod::forDisplay(),
         ];
     }
 
@@ -60,12 +61,12 @@ class CheckoutService
     {
         $coupon = Coupon::where('code', $code)->first();
 
-        if (!$coupon) {
+        if (! $coupon) {
             return ['success' => false, 'message' => 'Mã giảm giá không tồn tại.'];
         }
 
-        if (!$coupon->isValid($subtotal)) {
-            if (!$coupon->is_active) {
+        if (! $coupon->isValid($subtotal)) {
+            if (! $coupon->is_active) {
                 return ['success' => false, 'message' => 'Mã giảm giá không còn hoạt động.'];
             }
             if ($coupon->expires_at && now()->gt($coupon->expires_at)) {
@@ -77,7 +78,7 @@ class CheckoutService
             if ($subtotal < $coupon->min_order_amount) {
                 return [
                     'success' => false,
-                    'message' => 'Đơn hàng tối thiểu ' . number_format($coupon->min_order_amount, 0, ',', '.') . '₫ để sử dụng mã này.',
+                    'message' => 'Đơn hàng tối thiểu '.number_format($coupon->min_order_amount, 0, ',', '.').'₫ để sử dụng mã này.',
                 ];
             }
         }
@@ -85,10 +86,10 @@ class CheckoutService
         $discount = $coupon->calculateDiscount($subtotal);
 
         return [
-            'success'   => true,
-            'coupon'    => $coupon,
-            'discount'  => $discount,
-            'message'   => 'Áp dụng mã giảm giá thành công! Giảm ' . number_format($discount, 0, ',', '.') . '₫',
+            'success' => true,
+            'coupon' => $coupon,
+            'discount' => $discount,
+            'message' => 'Áp dụng mã giảm giá thành công! Giảm '.number_format($discount, 0, ',', '.').'₫',
         ];
     }
 
@@ -97,7 +98,7 @@ class CheckoutService
         return DB::transaction(function () use ($data, $cart) {
             $cart->load('items.productVariant.product.category', 'items.productVariant.inventory');
 
-            $subtotal = $cart->items->sum(fn($item) => $item->price * $item->quantity);
+            $subtotal = $cart->items->sum(fn ($item) => $item->price * $item->quantity);
 
             $shippingMethod = ShippingMethod::findOrFail($data['shipping_method_id']);
             $shippingFee = $this->calculateShippingFee($shippingMethod, $data['province'] ?? null);
@@ -106,7 +107,7 @@ class CheckoutService
 
             $discountAmount = 0;
             $couponId = null;
-            if (!empty($data['coupon_code'])) {
+            if (! empty($data['coupon_code'])) {
                 $result = $this->applyCoupon($data['coupon_code'], $subtotal);
                 if ($result['success']) {
                     $discountAmount = $result['discount'];
@@ -117,20 +118,33 @@ class CheckoutService
 
             $total = $subtotal + $taxAmount + $shippingFee - $discountAmount;
 
+            $paymentMethod = PaymentMethod::from($data['payment_method']);
+
             $order = Order::create([
-                'user_id'            => $cart->user_id,
-                'address_id'         => $data['address_id'],
-                'coupon_id'          => $couponId,
+                'user_id' => $cart->user_id,
+                'address_id' => $data['address_id'],
+                'coupon_id' => $couponId,
                 'shipping_method_id' => $data['shipping_method_id'],
-                'subtotal'           => $subtotal,
-                'tax_amount'         => $taxAmount,
-                'shipping_fee'       => $shippingFee,
-                'discount_amount'    => $discountAmount,
-                'total'              => $total,
-                'payment_method'     => $data['payment_method'],
-                'status'             => OrderStatus::PENDING,
-                'note'               => $data['note'] ?? null,
+                'subtotal' => $subtotal,
+                'tax_amount' => $taxAmount,
+                'shipping_fee' => $shippingFee,
+                'discount_amount' => $discountAmount,
+                'total' => $total,
+                'payment_method' => $paymentMethod,
+                'status' => $paymentMethod->isOnlineGateway()
+                    ? OrderStatus::AWAITING_PAYMENT
+                    : OrderStatus::PENDING,
+                'note' => $data['note'] ?? null,
             ]);
+
+            if ($paymentMethod->isOnlineGateway()) {
+                Payment::create([
+                    'order_id' => $order->id,
+                    'method' => $paymentMethod,
+                    'amount' => $order->total,
+                    'status' => 'pending',
+                ]);
+            }
 
             foreach ($cart->items as $item) {
                 $variant = $item->productVariant;
@@ -148,17 +162,24 @@ class CheckoutService
 
                 $order->items()->create([
                     'product_variant_id' => $variant->id,
-                    'product_name'       => $product->name,
-                    'variant_name'       => $variant->name,
-                    'sku'                => $variant->sku,
-                    'quantity'           => $item->quantity,
-                    'price'              => $item->price,
-                    'cost_price'         => $variant->cost_price,
-                    'tax_rate'           => $taxRate,
-                    'tax_amount'         => round($itemTax, 2),
+                    'product_name' => $product->name,
+                    'variant_name' => $variant->name,
+                    'sku' => $variant->sku,
+                    'quantity' => $item->quantity,
+                    'price' => $item->price,
+                    'cost_price' => $variant->cost_price,
+                    'tax_rate' => $taxRate,
+                    'tax_amount' => round($itemTax, 2),
                 ]);
 
-                $this->decrementStock($variant, $item->quantity);
+                // COD / đơn không qua cổng: trừ kho ngay. Cổng online: trừ kho khi thanh toán thành công (IPN).
+                if (! $paymentMethod->isOnlineGateway()) {
+                    $this->decrementStock($variant, $item->quantity, 'Xuất kho theo đơn hàng (COD)');
+                }
+            }
+
+            if (! $paymentMethod->isOnlineGateway()) {
+                $order->forceFill(['inventory_committed_at' => now()])->save();
             }
 
             $cart->items()->delete();
@@ -168,20 +189,41 @@ class CheckoutService
         });
     }
 
-    private function decrementStock($variant, int $quantity): void
+    /**
+     * Trừ tồn kho một lần cho đơn đã thanh toán / cần xuất kho. Gọi trong transaction, ưu tiên sau lockForUpdate trên đơn.
+     */
+    public function commitInventoryIfPending(Order $order): void
+    {
+        if ($order->inventory_committed_at !== null) {
+            return;
+        }
+
+        $order->load('items.productVariant.inventory', 'items.productVariant.product');
+
+        foreach ($order->items as $item) {
+            $variant = $item->productVariant;
+            if ($variant) {
+                $this->decrementStock($variant, $item->quantity, 'Xuất kho sau thanh toán online');
+            }
+        }
+
+        $order->forceFill(['inventory_committed_at' => now()])->save();
+    }
+
+    private function decrementStock($variant, int $quantity, string $movementNote = 'Xuất kho theo đơn hàng'): void
     {
         $inventory = $variant->inventory;
-        if (!$inventory) {
+        if (! $inventory) {
             return;
         }
 
         $inventory->decrement('quantity', $quantity);
 
         $inventory->stockMovements()->create([
-            'user_id'  => $variant->product->user_id ?? null,
-            'type'     => StockMovementType::EXPORT,
+            'user_id' => $variant->product->user_id ?? null,
+            'type' => StockMovementType::EXPORT,
             'quantity' => -$quantity,
-            'note'     => 'Xuất kho theo đơn hàng',
+            'note' => $movementNote,
         ]);
     }
 

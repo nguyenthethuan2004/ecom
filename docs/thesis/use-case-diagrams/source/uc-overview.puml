@@ -1,0 +1,58 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #f7f9fc
+  BorderColor #2c3e50
+}
+
+actor "Khach hang" as Customer
+actor "Quan tri vien" as Admin
+actor "Cong thanh toan\n(VNPay/MoMo/SePay)" as PaymentGateway
+
+rectangle "He thong website ban quan ao" {
+  (Xem san pham) as UC_Browse
+  (Xem chi tiet san pham) as UC_Detail
+  (Quan ly gio hang) as UC_Cart
+  (Dat hang) as UC_PlaceOrder
+  (Thanh toan online) as UC_OnlinePay
+  (Thanh toan COD) as UC_CodPay
+  (Theo doi don hang) as UC_TrackOrder
+  (Cap nhat ho so\nva dia chi) as UC_Profile
+
+  (Quan ly danh muc,\nthuong hieu, san pham) as UC_AdminCatalog
+  (Quan ly kho va nha cung cap) as UC_AdminInventory
+  (Quan ly don hang) as UC_AdminOrders
+  (Quan ly coupon,\nthue, van chuyen) as UC_AdminPolicy
+  (Quan ly nguoi dung,\ndanh gia) as UC_AdminUsersReviews
+  (Xem bao cao,\nnhap chi phi theo ky) as UC_AdminReports
+  (Cau hinh AI Chat) as UC_AdminAiConfig
+
+  (Chat tu van san pham) as UC_Chat
+  (Goi y san pham\ncho nguoi dung) as UC_RecommendUser
+  (Goi y san pham lien quan) as UC_RecommendItem
+}
+
+Customer --> UC_Browse
+Customer --> UC_Detail
+Customer --> UC_Cart
+Customer --> UC_PlaceOrder
+Customer --> UC_TrackOrder
+Customer --> UC_Profile
+Customer --> UC_Chat
+Customer --> UC_RecommendUser
+Customer --> UC_RecommendItem
+
+Admin --> UC_AdminCatalog
+Admin --> UC_AdminInventory
+Admin --> UC_AdminOrders
+Admin --> UC_AdminPolicy
+Admin --> UC_AdminUsersReviews
+Admin --> UC_AdminReports
+Admin --> UC_AdminAiConfig
+
+UC_PlaceOrder .> UC_OnlinePay : <<extend>>
+UC_PlaceOrder .> UC_CodPay : <<extend>>
+UC_OnlinePay --> PaymentGateway
+
+@enduml

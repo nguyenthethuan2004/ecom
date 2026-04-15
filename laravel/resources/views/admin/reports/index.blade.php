@@ -26,6 +26,7 @@
                 <option value="vnpay" {{ $paymentMethod === 'vnpay' ? 'selected' : '' }}>VNPay</option>
                 <option value="momo" {{ $paymentMethod === 'momo' ? 'selected' : '' }}>MoMo</option>
                 <option value="cod" {{ $paymentMethod === 'cod' ? 'selected' : '' }}>COD</option>
+                <option value="sepay" {{ $paymentMethod === 'sepay' ? 'selected' : '' }}>SePay</option>
             </select>
         </div>
         <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-700">Xem báo cáo</button>
@@ -47,7 +48,7 @@
 </form>
 
 {{-- Summary cards --}}
-<div class="grid grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
     @php
         $hasFinancialInput = $financialInput !== null;
         $expenseTotal = (float) ($sellingExpenseAmount ?? 0) + (float) ($adminExpenseAmount ?? 0);
@@ -131,28 +132,30 @@
     {{-- Top customers --}}
     <div class="xl:col-span-2 bg-white rounded-xl shadow-sm p-6">
         <h3 class="font-semibold text-gray-700 mb-4">Top 10 khách hàng (chưa gồm thuế)</h3>
-        <table class="min-w-full">
-            <thead>
-                <tr class="text-left text-xs font-medium text-gray-500 uppercase">
-                    <th class="pb-2">#</th>
-                    <th class="pb-2">Khách hàng</th>
-                    <th class="pb-2 text-right">Số đơn</th>
-                    <th class="pb-2 text-right">Tổng chi tiêu (total - tax)</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100">
-                @forelse($topCustomers as $i => $customer)
-                    <tr>
-                        <td class="py-2 text-sm text-gray-500">{{ $i + 1 }}</td>
-                        <td class="py-2 text-sm font-medium text-gray-800">{{ $customer->user?->name ?? 'Khách vãng lai' }}</td>
-                        <td class="py-2 text-sm text-right text-gray-600">{{ $customer->order_count }}</td>
-                        <td class="py-2 text-sm text-right font-semibold text-blue-600">{{ number_format($customer->total_spent, 0, ',', '.') }}₫</td>
+        <div class="overflow-x-auto">
+            <table class="min-w-full">
+                <thead>
+                    <tr class="text-left text-xs font-medium text-gray-500 uppercase">
+                        <th class="pb-2">#</th>
+                        <th class="pb-2">Khách hàng</th>
+                        <th class="pb-2 text-right">Số đơn</th>
+                        <th class="pb-2 text-right">Tổng chi tiêu (total - tax)</th>
                     </tr>
-                @empty
-                    <tr><td colspan="4" class="py-4 text-center text-gray-400 text-sm">Không có dữ liệu</td></tr>
-                @endforelse
-            </tbody>
-        </table>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @forelse($topCustomers as $i => $customer)
+                        <tr>
+                            <td class="py-2 text-sm text-gray-500">{{ $i + 1 }}</td>
+                            <td class="py-2 text-sm font-medium text-gray-800">{{ $customer->user?->name ?? 'Khách vãng lai' }}</td>
+                            <td class="py-2 text-sm text-right text-gray-600">{{ $customer->order_count }}</td>
+                            <td class="py-2 text-sm text-right font-semibold text-blue-600">{{ number_format($customer->total_spent, 0, ',', '.') }}₫</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="4" class="py-4 text-center text-gray-400 text-sm">Không có dữ liệu</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
     </div>
 
     {{-- Summary --}}

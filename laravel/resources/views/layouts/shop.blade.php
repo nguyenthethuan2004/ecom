@@ -138,9 +138,9 @@
     </header>
 
     {{-- Flash Messages --}}
-    @if(session('success'))
+    @if(session('success') && ! request()->routeIs('checkout.success'))
         <div class="max-w-7xl mx-auto px-4 mt-4">
-            <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg flex items-center gap-2">
+            <div class="js-auto-dismiss-alert bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg flex items-center gap-2 transition-opacity duration-500">
                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                 {{ session('success') }}
             </div>
@@ -149,9 +149,18 @@
 
     @if(session('error'))
         <div class="max-w-7xl mx-auto px-4 mt-4">
-            <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg flex items-center gap-2">
+            <div class="js-auto-dismiss-alert bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-lg flex items-center gap-2 transition-opacity duration-500">
                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-8-4a1 1 0 00-1 1v3a1 1 0 002 0V7a1 1 0 00-1-1zm0 8a1 1 0 100 2 1 1 0 000-2z" clip-rule="evenodd"/></svg>
                 {{ session('error') }}
+            </div>
+        </div>
+    @endif
+
+    @if(session('warning') && ! request()->routeIs('checkout.success'))
+        <div class="max-w-7xl mx-auto px-4 mt-4">
+            <div class="js-auto-dismiss-alert bg-amber-50 border border-amber-200 text-amber-900 px-4 py-3 rounded-lg flex items-center gap-2 transition-opacity duration-500">
+                <svg class="w-5 h-5 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+                {{ session('warning') }}
             </div>
         </div>
     @endif
@@ -233,9 +242,11 @@
     <div id="ai-chat-widget-config"
          data-enabled="{{ ($aiChatSetting?->is_enabled ?? true) ? '1' : '0' }}"
          data-endpoint="{{ url('/api/chat') }}"
-         data-bot-name="{{ $aiChatSetting?->bot_name ?? ('Tro ly '.config('app.name')) }}"
-         data-greeting="{{ $aiChatSetting?->greeting ?? 'Xin chao! Minh co the ho tro thong tin san pham, don hang va giao hang cho ban.' }}"
-         data-placeholder="{{ $aiChatSetting?->placeholder ?? 'Nhap noi dung... (Enter gui, Shift+Enter xuong dong)' }}"
+         data-history-endpoint="{{ url('/api/chat/history') }}"
+         data-authenticated="{{ auth()->check() ? '1' : '0' }}"
+         data-bot-name="{{ $aiChatSetting?->bot_name ?? ('Trợ lý '.config('app.name')) }}"
+         data-greeting="{{ $aiChatSetting?->greeting ?? 'Xin chào! Mình có thể hỗ trợ thông tin sản phẩm, đơn hàng và giao hàng cho bạn.' }}"
+         data-placeholder="{{ $aiChatSetting?->placeholder ?? 'Nhập nội dung… (Enter gửi, Shift+Enter xuống dòng)' }}"
          data-max-messages="{{ $aiChatSetting?->max_messages ?? 40 }}"
          data-enable-streaming="{{ ($aiChatSetting?->enable_streaming ?? true) ? '1' : '0' }}"></div>
     <script src="{{ asset('js/ai-chat-widget.js') }}" defer></script>
@@ -247,11 +258,25 @@
 
             window.AIChatWidget.init({
                 endpoint: cfg ? cfg.dataset.endpoint : '/api/chat',
-                botName: cfg ? cfg.dataset.botName : 'Tro ly AI',
-                greeting: cfg ? cfg.dataset.greeting : 'Xin chao!',
-                placeholder: cfg ? cfg.dataset.placeholder : 'Nhap noi dung...',
+                historyEndpoint: cfg ? cfg.dataset.historyEndpoint : '/api/chat/history',
+                authenticated: cfg ? cfg.dataset.authenticated === '1' : false,
+                botName: cfg ? cfg.dataset.botName : 'Trợ lý AI',
+                greeting: cfg ? cfg.dataset.greeting : 'Xin chào! Mình có thể giúp gì cho bạn?',
+                placeholder: cfg ? cfg.dataset.placeholder : 'Nhập nội dung…',
                 maxMessages: cfg ? Number(cfg.dataset.maxMessages || 40) : 40,
                 enableStreaming: cfg ? cfg.dataset.enableStreaming === '1' : true
+            });
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.js-auto-dismiss-alert').forEach(function (el) {
+                setTimeout(function () {
+                    el.classList.add('opacity-0');
+                    setTimeout(function () {
+                        el.remove();
+                    }, 500);
+                }, 5000);
             });
         });
     </script>

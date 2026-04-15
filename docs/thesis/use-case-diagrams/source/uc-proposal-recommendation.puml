@@ -1,0 +1,32 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Khach hang" as Customer
+actor "Quan tri vien" as Admin
+actor "Dich vu goi y\n(recsys-service)" as RecsysService
+
+rectangle " " {
+  (Ghi nhan hanh vi\nxem/them gio/mua) as UC_TrackEvents
+  (Lay goi y theo user/session) as UC_RecUser
+  (Lay goi y lien quan theo san pham) as UC_RecItem
+  (Xuat interactions cho huan luyen) as UC_ExportInteractions
+  (Xuat products cho huan luyen) as UC_ExportProducts
+  (Huan luyen mo hinh goi y) as UC_Train
+}
+
+Customer --> UC_RecUser
+Customer --> UC_RecItem
+UC_RecUser .> UC_TrackEvents : <<include>>
+UC_RecItem .> UC_TrackEvents : <<include>>
+
+Admin --> UC_ExportInteractions
+Admin --> UC_ExportProducts
+
+UC_RecUser --> RecsysService
+UC_RecItem --> RecsysService
+UC_ExportInteractions --> RecsysService
+UC_ExportProducts --> RecsysService
+RecsysService --> UC_Train
+
+@enduml

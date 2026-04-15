@@ -1,0 +1,26 @@
+@startuml uc-scenario-chatbot-ai
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Khach hang" as Customer
+
+rectangle "Kich ban chatbot tu van san pham" {
+  (Gui cau hoi) as UC_Ask
+  (Nhan phan hoi tu he thong) as UC_Reply
+  (Xem lai lich su hoi thoai) as UC_ViewHistory
+  (Luu lich su hoi thoai) as UC_SaveHistory
+  (Cau hinh chatbot) as UC_Config
+
+  UC_Ask -[hidden]down- UC_Reply
+  UC_Reply -[hidden]down- UC_ViewHistory
+  UC_ViewHistory -[hidden]down- UC_SaveHistory
+  UC_SaveHistory -[hidden]down- UC_Config
+}
+
+Customer --> UC_Ask
+UC_Ask .> UC_Reply : <<include>>
+UC_Reply .> UC_SaveHistory : <<include>>
+UC_Reply --> Customer : tra ket qua
+Customer --> UC_ViewHistory
+
+@enduml

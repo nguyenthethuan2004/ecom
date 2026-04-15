@@ -1,0 +1,25 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Khach hang" as Customer
+actor "Quan tri vien" as Admin
+actor "Cong thanh toan\n(VNPay/MoMo/SePay)" as PaymentGateway
+
+rectangle " " {
+  (Tu van boi Chatbot AI) as UC_Chatbot
+  (Goi y san pham ca nhan hoa) as UC_Recommendation
+  (Thanh toan online) as UC_OnlinePayment
+}
+
+Customer --> UC_Chatbot
+Customer --> UC_Recommendation
+Customer --> UC_OnlinePayment
+
+Admin --> UC_Chatbot
+Admin --> UC_Recommendation
+Admin --> UC_OnlinePayment
+
+UC_OnlinePayment --> PaymentGateway
+
+@enduml

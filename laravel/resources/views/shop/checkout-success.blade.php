@@ -1,126 +1,192 @@
 @extends('layouts.shop')
-@section('title', 'Đặt hàng thành công')
+
+@php
+
+    $awaitingOnline = $order->status === \App\Enums\OrderStatus::AWAITING_PAYMENT
+
+        && $order->payment
+
+        && $order->payment->status === 'pending';
+
+@endphp
+
+@section('title', $awaitingOnline ? 'Đơn hàng chờ thanh toán' : 'Đặt hàng thành công')
+
+
 
 @section('content')
+
 <div class="max-w-3xl mx-auto px-4 py-12">
 
-    {{-- Success Icon --}}
+
+
+    @if(session('success') && ! $awaitingOnline)
+
+        <div class="js-auto-dismiss-alert mb-8 rounded-xl border-2 border-green-500 bg-green-50 px-5 py-4 text-center shadow-sm transition-opacity duration-500" role="status">
+
+            <p class="text-lg font-semibold text-green-900">{{ session('success') }}</p>
+
+            <p class="mt-1 text-sm text-green-800">Bạn có thể xem lại chi tiết đơn hoặc trong mục <a href="{{ route('profile.orders.show', $order) }}" class="underline font-medium">Chi tiết đơn hàng</a>.</p>
+
+        </div>
+
+    @endif
+
+
+
+    {{-- Gộp một khối thông báo khi chờ thanh toán (tránh trùng layout + nhiều banner) --}}
+
+    @if($awaitingOnline)
+
+        <div class="mb-8 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4" role="status">
+
+            @if(session('warning'))
+
+                <p class="text-amber-950 font-medium">{{ session('warning') }}</p>
+
+            @else
+
+                <p class="text-amber-950 font-medium">Đơn đã được lưu — vui lòng hoàn tất thanh toán</p>
+
+            @endif
+
+            <p class="mt-2 text-sm text-amber-900/90 max-w-xl">
+
+                Trạng thái <strong>Chờ thanh toán</strong> là bình thường nếu bạn hủy hoặc chưa trả tiền trên cổng. Sau khi thanh toán thành công, hệ thống sẽ cập nhật qua IPN.
+
+                @if(session('success'))
+
+                    <span class="block mt-2 text-sky-900 font-medium">Thông báo cổng: {{ session('success') }}</span>
+
+                @endif
+
+            </p>
+
+            <div class="mt-4 flex flex-wrap gap-3">
+
+                <a href="{{ route('checkout.retry-payment', $order) }}"
+
+                   class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition">
+
+                    Thử thanh toán lại
+
+                </a>
+
+                <a href="{{ route('profile.orders.show', $order) }}" class="inline-flex items-center gap-2 text-sm font-semibold text-amber-900 underline hover:no-underline">
+
+                    Mở trang chi tiết đơn
+
+                </a>
+
+            </div>
+
+        </div>
+
+    @elseif($order->payment && $order->payment->status === 'pending')
+
+        <div class="js-auto-dismiss-alert mb-6 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-blue-900 text-sm transition-opacity duration-500">
+
+            Thanh toán online đang chờ xác nhận từ cổng thanh toán. Trạng thái đơn sẽ cập nhật khi nhận được thông báo hợp lệ (IPN).
+
+        </div>
+
+    @endif
+
+
+
     <div class="text-center mb-8">
-        <div class="inline-flex items-center justify-center w-20 h-20 bg-green-100 rounded-full mb-4">
-            <svg class="w-10 h-10 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-            </svg>
-        </div>
-        <h1 class="text-2xl font-bold text-gray-900 mb-2">Đặt hàng thành công!</h1>
-        <p class="text-gray-600">Cảm ơn bạn đã mua hàng. Đơn hàng của bạn đang được xử lý.</p>
+
+        @if($awaitingOnline)
+
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-amber-100 rounded-full mb-4">
+
+                <svg class="w-8 h-8 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+
+                </svg>
+
+            </div>
+
+            <h1 class="text-2xl font-bold text-gray-900 mb-2">Đơn hàng đã tạo — chờ thanh toán</h1>
+
+            <p class="text-gray-600 text-sm max-w-lg mx-auto">
+
+                Thanh toán qua {{ $order->payment_method->label() }}. Sau khi cổng xác nhận, trạng thái sẽ là <strong>Đã xác nhận</strong>.
+
+            </p>
+
+        @else
+
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-green-100 rounded-full mb-4">
+
+                <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+
+                </svg>
+
+            </div>
+
+            <h1 class="text-2xl font-bold text-gray-900 mb-2">Đặt hàng thành công!</h1>
+
+            <p class="text-gray-600">Cảm ơn bạn đã mua hàng. Đơn hàng của bạn đang được xử lý.</p>
+
+        @endif
+
     </div>
 
-    {{-- Order Info Card --}}
-    <div class="bg-white rounded-lg shadow-sm overflow-hidden mb-6">
-        <div class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-6 py-4">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm opacity-80">Mã đơn hàng</p>
-                    <p class="text-lg font-bold">{{ $order->order_number }}</p>
-                </div>
-                <div class="text-right">
-                    <p class="text-sm opacity-80">Ngày đặt</p>
-                    <p class="font-medium">{{ $order->created_at->format('d/m/Y H:i') }}</p>
-                </div>
-            </div>
-        </div>
 
-        <div class="p-6">
-            {{-- Trạng thái --}}
-            <div class="flex items-center gap-2 mb-6">
-                <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium {{ $order->status->badgeColor() }}">
-                    {{ $order->status->label() }}
-                </span>
-                <span class="text-sm text-gray-500">— {{ $order->payment_method->label() }}</span>
-            </div>
 
-            {{-- Địa chỉ giao hàng --}}
-            @if($order->address)
-                <div class="mb-6">
-                    <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Địa chỉ giao hàng</h3>
-                    <p class="text-gray-900 font-medium">{{ $order->address->name }} — {{ $order->address->phone }}</p>
-                    <p class="text-gray-600 text-sm">{{ $order->address->full_address }}</p>
-                </div>
-            @endif
+    <h2 class="text-lg font-bold text-gray-900 mb-4">Chi tiết đơn hàng</h2>
 
-            {{-- Phương thức vận chuyển --}}
-            @if($order->shippingMethod)
-                <div class="mb-6">
-                    <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-2">Vận chuyển</h3>
-                    <p class="text-gray-900">{{ $order->shippingMethod->name }}</p>
-                </div>
-            @endif
+    @include('shop.partials.order-detail-card', ['order' => $order])
 
-            {{-- Sản phẩm --}}
-            <div class="mb-6">
-                <h3 class="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">Sản phẩm đã đặt</h3>
-                <div class="divide-y divide-gray-100">
-                    @foreach($order->items as $item)
-                        <div class="flex items-center justify-between py-3">
-                            <div class="flex-1 min-w-0">
-                                <p class="text-sm font-medium text-gray-900">{{ $item->product_name }}</p>
-                                @if($item->variant_name)
-                                    <p class="text-xs text-gray-500">{{ $item->variant_name }}</p>
-                                @endif
-                                <p class="text-xs text-gray-500">SKU: {{ $item->sku }} &middot; SL: {{ $item->quantity }}</p>
-                            </div>
-                            <span class="text-sm font-semibold text-gray-900 ml-4">{{ number_format($item->subtotal, 0, ',', '.') }}₫</span>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
 
-            {{-- Tổng --}}
-            <div class="border-t border-gray-200 pt-4 space-y-2">
-                <div class="flex justify-between text-sm">
-                    <span class="text-gray-600">Tạm tính</span>
-                    <span>{{ number_format($order->subtotal, 0, ',', '.') }}₫</span>
-                </div>
-                @if($order->tax_amount > 0)
-                    <div class="flex justify-between text-sm">
-                        <span class="text-gray-600">Thuế</span>
-                        <span>{{ number_format($order->tax_amount, 0, ',', '.') }}₫</span>
-                    </div>
-                @endif
-                <div class="flex justify-between text-sm">
-                    <span class="text-gray-600">Phí vận chuyển</span>
-                    <span>{{ number_format($order->shipping_fee, 0, ',', '.') }}₫</span>
-                </div>
-                @if($order->discount_amount > 0)
-                    <div class="flex justify-between text-sm">
-                        <span class="text-gray-600">Giảm giá</span>
-                        <span class="text-green-600">-{{ number_format($order->discount_amount, 0, ',', '.') }}₫</span>
-                    </div>
-                @endif
-                <div class="flex justify-between border-t border-gray-200 pt-3 mt-2">
-                    <span class="text-base font-semibold text-gray-900">Tổng cộng</span>
-                    <span class="text-xl font-bold text-red-600">{{ number_format($order->total, 0, ',', '.') }}₫</span>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    {{-- Actions --}}
-    <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-        <a href="{{ route('home') }}"
-           class="inline-flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
-            </svg>
-            Tiếp tục mua sắm
-        </a>
-        <a href="{{ route('profile.edit') }}"
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 flex-wrap">
+
+        @if($order->status === \App\Enums\OrderStatus::AWAITING_PAYMENT && $order->payment && $order->payment->status === 'pending' && $order->payment_method->isOnlineGateway())
+
+            <a href="{{ route('checkout.retry-payment', $order) }}"
+
+               class="inline-flex items-center gap-2 bg-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition">
+
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+
+                Thử thanh toán lại
+
+            </a>
+
+        @endif
+
+        <a href="{{ route('profile.orders.show', $order) }}"
+
            class="inline-flex items-center gap-2 bg-white text-gray-700 border border-gray-300 px-6 py-3 rounded-lg font-semibold hover:bg-gray-50 transition">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-            </svg>
-            Xem đơn hàng
+
+            Xem chi tiết đơn (đầy đủ)
+
         </a>
+
+        <a href="{{ route('home') }}"
+
+           class="inline-flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition">
+
+            Tiếp tục mua sắm
+
+        </a>
+
+        <a href="{{ route('profile.edit', ['tab' => 'orders']) }}"
+
+           class="inline-flex items-center gap-2 text-sm font-semibold text-blue-600 hover:text-blue-800">
+
+            Danh sách đơn hàng
+
+        </a>
+
     </div>
+
 </div>
+
 @endsection
+

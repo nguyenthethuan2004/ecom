@@ -1,0 +1,34 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Khach hang" as Customer
+actor "Quan tri vien" as Admin
+
+rectangle "Phan he AI Chat va Goi y" {
+  (Gui cau hoi tu van) as UC_AskChat
+  (Nhan cau tra loi tu chatbot) as UC_GetChat
+  (Lay ngu canh san pham) as UC_ProductContext
+  (Goi API chat) as UC_CallChatApi
+
+  (Lay goi y theo user) as UC_RecUser
+  (Lay goi y lien quan theo san pham) as UC_RecItem
+  (Xuat interactions cho huan luyen) as UC_ExportInteractions
+  (Xuat products cho huan luyen) as UC_ExportProducts
+
+  (Cau hinh AI chat) as UC_AiSetting
+}
+
+Customer --> UC_AskChat
+UC_AskChat .> UC_ProductContext : <<include>>
+UC_AskChat .> UC_CallChatApi : <<include>>
+UC_GetChat <.. UC_AskChat : <<result>>
+
+Customer --> UC_RecUser
+Customer --> UC_RecItem
+
+Admin --> UC_AiSetting
+Admin --> UC_ExportInteractions
+Admin --> UC_ExportProducts
+
+@enduml

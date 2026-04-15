@@ -11,7 +11,7 @@
         'addresses' => ['label' => 'Sổ địa chỉ', 'icon' => 'M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z'],
         'password'  => ['label' => 'Đổi mật khẩu', 'icon' => 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z'],
     ];
-    $pendingDeliveryCount = $orderStats['pending'] + $orderStats['shipping'];
+    $sidebarOrdersBadgeCount = $orderStats['shipping'];
     $totalSpent = (int) $user->orders()->sum('total');
     $shippingOrder = $user->orders()->where('status', 'shipping')->latest()->first();
 @endphp
@@ -33,8 +33,8 @@
                            class="flex items-center gap-2.5 px-2 py-2 text-[13px] rounded-lg transition {{ $tab === $key ? 'text-blue-600 font-semibold bg-blue-50/60' : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50' }}">
                             <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $item['icon'] }}"/></svg>
                             {{ $item['label'] }}
-                            @if($key === 'orders' && $pendingDeliveryCount > 0)
-                                <span class="ml-auto text-[10px] min-w-[18px] h-[18px] rounded-full flex items-center justify-center bg-red-500 text-white font-bold">{{ $pendingDeliveryCount }}</span>
+                            @if($key === 'orders' && $sidebarOrdersBadgeCount > 0)
+                                <span class="ml-auto text-[10px] min-w-[18px] h-[18px] rounded-full flex items-center justify-center bg-blue-600 text-white font-bold">{{ $sidebarOrdersBadgeCount }}</span>
                             @endif
                         </a>
                     @endforeach
@@ -126,12 +126,12 @@
                     <div class="mb-8">
                         <div class="flex items-center justify-between mb-4">
                             <h2 class="text-2xl font-bold text-gray-900">Đơn hàng gần đây</h2>
-                            @if($orders->count())
+                            @if($ordersPreview->count())
                                 <a href="{{ route('profile.edit', ['tab' => 'orders']) }}" class="text-sm text-blue-600 font-medium hover:text-blue-800 transition">Xem tất cả đơn hàng</a>
                             @endif
                         </div>
 
-                        @if($orders->count())
+                        @if($ordersPreview->count())
                             <div class="border border-gray-200 rounded-xl overflow-hidden">
                                 <table class="w-full">
                                     <thead>
@@ -140,10 +140,11 @@
                                             <th class="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wider px-5 py-3 hidden md:table-cell">Thời gian</th>
                                             <th class="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wider px-5 py-3 hidden sm:table-cell">Trạng thái</th>
                                             <th class="text-right text-[11px] font-semibold text-gray-400 uppercase tracking-wider px-5 py-3">Tổng tiền</th>
+                                            <th class="text-right text-[11px] font-semibold text-gray-400 uppercase tracking-wider px-5 py-3 w-24"></th>
                                         </tr>
                                     </thead>
                                     <tbody class="divide-y divide-gray-100">
-                                        @foreach($orders as $order)
+                                        @foreach($ordersPreview as $order)
                                             <tr class="hover:bg-gray-50/50 transition">
                                                 <td class="px-5 py-4">
                                                     <div class="flex items-center gap-3">
@@ -165,6 +166,9 @@
                                                 </td>
                                                 <td class="px-5 py-4 text-right">
                                                     <p class="text-sm font-semibold text-gray-900">{{ number_format($order->total, 0, ',', '.') }}đ</p>
+                                                </td>
+                                                <td class="px-5 py-4 text-right">
+                                                    <a href="{{ route('profile.orders.show', $order) }}" class="text-xs font-semibold text-blue-600 hover:text-blue-800">Chi tiết</a>
                                                 </td>
                                             </tr>
                                         @endforeach
@@ -220,48 +224,72 @@
                         <h1 class="text-3xl font-bold text-gray-900">Đơn hàng</h1>
                     </div>
 
-                    @if($orders->count())
+                    @if($ordersPaginated->count())
                         <div class="border border-gray-200 rounded-xl overflow-hidden">
-                            <table class="w-full">
+                            <table class="w-full table-fixed">
                                 <thead>
                                     <tr class="border-b border-gray-100 bg-gray-50/50">
-                                        <th class="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wider px-5 py-3">Chi tiết đơn hàng</th>
+                                        <th class="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wider px-5 py-3 w-[32%]">Chi tiết đơn hàng</th>
                                         <th class="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wider px-5 py-3 hidden md:table-cell">Thời gian</th>
                                         <th class="text-left text-[11px] font-semibold text-gray-400 uppercase tracking-wider px-5 py-3 hidden sm:table-cell">Trạng thái</th>
                                         <th class="text-right text-[11px] font-semibold text-gray-400 uppercase tracking-wider px-5 py-3">Tổng tiền</th>
+                                        <th class="text-right text-[11px] font-semibold text-gray-400 uppercase tracking-wider px-5 py-3 w-[180px]">Thao tác</th>
                                     </tr>
                                 </thead>
                                 <tbody class="divide-y divide-gray-100">
-                                    @foreach($orders as $order)
+                                    @foreach($ordersPaginated as $order)
+                                        @php
+                                            $canPay = $order->status === \App\Enums\OrderStatus::AWAITING_PAYMENT
+                                                && $order->payment
+                                                && $order->payment->status === 'pending'
+                                                && $order->payment_method->isOnlineGateway();
+                                        @endphp
                                         <tr class="hover:bg-gray-50/50 transition">
-                                            <td class="px-5 py-4">
-                                                <div class="flex items-center gap-3">
+                                            <td class="px-5 py-4 align-top">
+                                                <div class="flex items-center gap-3 min-w-0">
                                                     <div class="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center flex-shrink-0">
                                                         <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                                                     </div>
-                                                    <div>
-                                                        <p class="text-sm font-semibold text-gray-900">{{ $order->order_number }}</p>
+                                                    <div class="min-w-0">
+                                                        <p class="text-sm font-semibold text-gray-900 truncate">{{ $order->order_number }}</p>
                                                         @php $firstItem = $order->items->first(); @endphp
                                                         @if($firstItem)
-                                                            <p class="text-xs text-gray-500 mt-0.5">{{ $firstItem->variant?->product?->name ?? $firstItem->product_name }}</p>
+                                                            <p class="text-xs text-gray-500 mt-0.5 line-clamp-2">{{ $firstItem->variant?->product?->name ?? $firstItem->product_name }}</p>
                                                         @endif
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td class="px-5 py-4 hidden md:table-cell">
+                                            <td class="px-5 py-4 hidden md:table-cell align-top">
                                                 <p class="text-sm text-gray-900">{{ $order->created_at->format('d/m/Y') }}</p>
                                                 <p class="text-xs text-gray-500">{{ $order->created_at->format('H:i') }}</p>
                                             </td>
-                                            <td class="px-5 py-4 hidden sm:table-cell">
+                                            <td class="px-5 py-4 hidden sm:table-cell align-top">
                                                 <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-medium {{ $order->status->badgeColor() }}">{{ $order->status->label() }}</span>
                                             </td>
-                                            <td class="px-5 py-4 text-right">
-                                                <p class="text-sm font-semibold text-gray-900">{{ number_format($order->total, 0, ',', '.') }}đ</p>
+                                            <td class="px-5 py-4 text-right align-top">
+                                                <p class="text-sm font-semibold text-gray-900 whitespace-nowrap">{{ number_format($order->total, 0, ',', '.') }}đ</p>
+                                            </td>
+                                            <td class="px-5 py-4 text-right align-top">
+                                                <div class="flex flex-col items-end gap-1.5">
+                                                    <a href="{{ route('profile.orders.show', $order) }}"
+                                                       class="text-xs font-semibold text-blue-600 hover:text-blue-800 whitespace-nowrap">
+                                                        Chi tiết
+                                                    </a>
+                                                    @if($canPay)
+                                                        <a href="{{ route('checkout.retry-payment', $order) }}"
+                                                           class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 whitespace-nowrap">
+                                                            Thanh toán
+                                                        </a>
+                                                    @endif
+                                                </div>
                                             </td>
                                         </tr>
                                     @endforeach
                                 </tbody>
                             </table>
+                        </div>
+                        <div class="mt-6">
+                            {{ $ordersPaginated->links() }}
                         </div>
                     @else
                         <div class="border border-gray-200 rounded-xl p-12 text-center">

@@ -1,0 +1,46 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Khach hang" as Customer
+actor "Cong thanh toan\n(VNPay/MoMo/SePay)" as PaymentGateway
+
+rectangle "Phan he mua hang va thanh toan" {
+  (Dang ky / Dang nhap) as UC_Auth
+  (Xem danh sach san pham) as UC_ProductList
+  (Xem chi tiet san pham) as UC_ProductDetail
+  (Them / sua / xoa gio hang) as UC_Cart
+  (Mua ngay) as UC_BuyNow
+  (Nhap thong tin thanh toan) as UC_Checkout
+  (Ap dung coupon) as UC_Coupon
+  (Tinh phi van chuyen) as UC_Shipping
+  (Dat hang) as UC_PlaceOrder
+  (Thanh toan COD) as UC_COD
+  (Thanh toan qua cong) as UC_GatewayPay
+  (Nhan ket qua return/IPN) as UC_IPN
+  (Xem trang thanh cong) as UC_Success
+  (Thanh toan lai don cho) as UC_RetryPay
+  (Xem chi tiet don trong profile) as UC_ProfileOrder
+}
+
+Customer --> UC_Auth
+Customer --> UC_ProductList
+Customer --> UC_ProductDetail
+Customer --> UC_Cart
+Customer --> UC_BuyNow
+Customer --> UC_Checkout
+Customer --> UC_PlaceOrder
+Customer --> UC_Success
+Customer --> UC_RetryPay
+Customer --> UC_ProfileOrder
+
+UC_Checkout .> UC_Coupon : <<include>>
+UC_Checkout .> UC_Shipping : <<include>>
+UC_PlaceOrder .> UC_COD : <<extend>>
+UC_PlaceOrder .> UC_GatewayPay : <<extend>>
+
+UC_GatewayPay --> PaymentGateway
+PaymentGateway --> UC_IPN
+UC_IPN .> UC_Success : <<include>>
+
+@enduml

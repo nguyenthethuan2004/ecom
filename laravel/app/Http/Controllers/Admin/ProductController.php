@@ -185,6 +185,21 @@ class ProductController extends Controller
                 $request->boolean('download_remote_images'),
                 $nextSort
             );
+
+            $product->refresh();
+            $primaryImageId = (int) $request->input('primary_image_id', 0);
+
+            if ($primaryImageId > 0 && $product->images()->whereKey($primaryImageId)->exists()) {
+                $product->images()->update(['is_primary' => false]);
+                $product->images()->whereKey($primaryImageId)->update(['is_primary' => true]);
+            }
+
+            if (! $product->images()->where('is_primary', true)->exists()) {
+                $fallback = $product->images()->orderBy('sort_order')->orderBy('id')->first();
+                if ($fallback) {
+                    $fallback->update(['is_primary' => true]);
+                }
+            }
         });
 
         return redirect()->route('admin.products.index')

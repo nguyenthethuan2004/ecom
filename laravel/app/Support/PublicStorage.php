@@ -21,7 +21,12 @@ final class PublicStorage
             return $path;
         }
 
-        $normalized = ltrim(str_replace('\\', '/', $path), '/');
+        $normalized = ltrim(str_replace('\\', '/', trim($path)), '/');
+
+        // Prevent duplicated "storage/" prefix when old data already stores it.
+        if (str_starts_with($normalized, 'storage/')) {
+            return '/'.$normalized;
+        }
 
         return '/storage/'.$normalized;
     }

@@ -17,7 +17,7 @@
 
     {{-- Validation errors --}}
     @if($errors->any())
-        <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
+        <div class="js-auto-dismiss-alert bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6 transition-opacity duration-500">
             <ul class="list-disc list-inside space-y-1">
                 @foreach($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -27,7 +27,7 @@
     @endif
 
     @if(session('error'))
-        <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6">
+        <div class="js-auto-dismiss-alert bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6 transition-opacity duration-500">
             {{ session('error') }}
         </div>
     @endif
@@ -178,7 +178,8 @@
 
                     <div class="space-y-3">
                         @foreach($paymentMethods as $pm)
-                            <label class="flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer transition"
+                            @php $gatewayOn = $pm->isGatewayEnabled(); @endphp
+                            <label class="flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer transition {{ ! $gatewayOn && $pm->isOnlineGateway() ? 'opacity-75' : '' }}"
                                    :class="selectedPayment === '{{ $pm->value }}'
                                        ? 'border-blue-600 bg-blue-50'
                                        : 'border-gray-200 hover:border-gray-300'">
@@ -186,7 +187,7 @@
                                        x-model="selectedPayment"
                                        class="text-blue-600 focus:ring-blue-500"
                                        {{ $pm === \App\Enums\PaymentMethod::COD ? 'checked' : '' }}>
-                                <div class="flex items-center gap-3">
+                                <div class="flex items-center gap-3 flex-1 min-w-0">
                                     @if($pm === \App\Enums\PaymentMethod::COD)
                                         <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
                                             <svg class="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -201,12 +202,24 @@
                                         <div class="w-10 h-10 bg-pink-100 rounded-lg flex items-center justify-center">
                                             <span class="text-xs font-bold text-pink-700">MoMo</span>
                                         </div>
+                                    @elseif($pm === \App\Enums\PaymentMethod::SEPAY)
+                                        <div class="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
+                                            <span class="text-xs font-bold text-emerald-800">SePay</span>
+                                        </div>
                                     @endif
-                                    <span class="font-medium text-gray-900">{{ $pm->label() }}</span>
+                                    <div class="flex flex-col sm:flex-row sm:items-center sm:gap-2 min-w-0">
+                                        <span class="font-medium text-gray-900">{{ $pm->label() }}</span>
+                                        @if($pm->isOnlineGateway() && ! $gatewayOn)
+                                            <span class="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 w-fit">Chưa kích hoạt</span>
+                                        @endif
+                                    </div>
                                 </div>
                             </label>
                         @endforeach
                     </div>
+                    @if ($errors->has('payment_method'))
+                        <p class="mt-3 text-sm text-red-600">{{ $errors->first('payment_method') }}</p>
+                    @endif
                 </div>
 
                 {{-- 4. Ghi chú --}}

@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\OrderStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
-use App\Enums\OrderStatus;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
@@ -17,16 +17,19 @@ class DashboardController extends Controller
         $thisMonth = now()->startOfMonth();
 
         $stats = [
-            'total_orders_today'   => Order::whereDate('created_at', $today)->count(),
-            'revenue_today'        => Order::whereDate('created_at', $today)
-                                          ->where('status', OrderStatus::COMPLETED->value)
-                                          ->sum('total'),
-            'revenue_this_month'   => Order::where('created_at', '>=', $thisMonth)
-                                          ->where('status', OrderStatus::COMPLETED->value)
-                                          ->sum('total'),
-            'pending_orders'       => Order::where('status', OrderStatus::PENDING->value)->count(),
-            'total_products'       => Product::where('is_active', true)->count(),
-            'total_customers'      => User::where('role', 'customer')->count(),
+            'total_orders_today' => Order::whereDate('created_at', $today)->count(),
+            'revenue_today' => Order::whereDate('created_at', $today)
+                ->where('status', OrderStatus::COMPLETED->value)
+                ->sum('total'),
+            'revenue_this_month' => Order::where('created_at', '>=', $thisMonth)
+                ->where('status', OrderStatus::COMPLETED->value)
+                ->sum('total'),
+            'pending_orders' => Order::whereIn('status', [
+                OrderStatus::PENDING->value,
+                OrderStatus::AWAITING_PAYMENT->value,
+            ])->count(),
+            'total_products' => Product::where('is_active', true)->count(),
+            'total_customers' => User::where('role', 'customer')->count(),
         ];
 
         $recentOrders = Order::with(['user'])
@@ -35,9 +38,9 @@ class DashboardController extends Controller
             ->get();
 
         $revenueChart = Order::select(
-                DB::raw('DATE(created_at) as date'),
-                DB::raw('SUM(total) as revenue')
-            )
+            DB::raw('DATE(created_at) as date'),
+            DB::raw('SUM(total) as revenue')
+        )
             ->where('status', OrderStatus::COMPLETED->value)
             ->where('created_at', '>=', now()->subDays(30))
             ->groupBy('date')

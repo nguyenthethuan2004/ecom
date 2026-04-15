@@ -1,0 +1,35 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Khach hang" as Customer
+actor "Quan tri vien" as Admin
+actor "Cong thanh toan\n(VNPay/MoMo/SePay)" as PaymentGateway
+
+rectangle " " {
+  (Checkout va tao order/payment pending) as UC_Checkout
+  (Thanh toan COD) as UC_COD
+  (Thanh toan qua cong online) as UC_GatewayPay
+  (Nhan ket qua return URL) as UC_Return
+  (Nhan va xac minh IPN/webhook) as UC_Ipn
+  (Cap nhat trang thai payment/order idempotent) as UC_Reconcile
+  (Thanh toan lai don cho) as UC_RetryPay
+  (Theo doi trang thai don) as UC_TrackOrder
+}
+
+Customer --> UC_Checkout
+Customer --> UC_RetryPay
+Customer --> UC_TrackOrder
+UC_Checkout .> UC_COD : <<extend>>
+UC_Checkout .> UC_GatewayPay : <<extend>>
+UC_RetryPay .> UC_GatewayPay : <<include>>
+
+UC_GatewayPay --> PaymentGateway
+PaymentGateway --> UC_Return
+PaymentGateway --> UC_Ipn
+UC_Return .> UC_Reconcile : <<include>>
+UC_Ipn .> UC_Reconcile : <<include>>
+
+Admin --> UC_Reconcile
+
+@enduml

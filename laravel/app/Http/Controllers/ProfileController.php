@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Address;
+use App\Models\Order;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,22 +18,36 @@ class ProfileController extends Controller
     {
         $user = $request->user();
         $addresses = $user->addresses()->orderByDesc('is_default')->get();
-        $orders = $user->orders()->with('items.variant.product')->latest()->limit(5)->get();
+        $ordersPreview = $user->orders()->with('items.productVariant.product')->latest()->limit(5)->get();
+        $ordersPaginated = $user->orders()
+            ->with(['items.productVariant.product', 'payment'])
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
         $orderStats = [
-            'total'     => $user->orders()->count(),
-            'pending'   => $user->orders()->where('status', 'pending')->count(),
-            'shipping'  => $user->orders()->where('status', 'shipping')->count(),
+            'total' => $user->orders()->count(),
+            'pending' => $user->orders()->whereIn('status', ['pending', 'awaiting_payment'])->count(),
+            'shipping' => $user->orders()->where('status', 'shipping')->count(),
             'completed' => $user->orders()->where('status', 'completed')->count(),
         ];
 
-        return view('profile.edit', compact('user', 'addresses', 'orders', 'orderStats'));
+        return view('profile.edit', compact('user', 'addresses', 'ordersPreview', 'ordersPaginated', 'orderStats'));
+    }
+
+    public function showOrder(Request $request, Order $order): View
+    {
+        abort_unless($order->user_id === $request->user()->id, 403);
+
+        $order->load(['items.productVariant.product', 'address', 'shippingMethod', 'payment']);
+
+        return view('profile.order-show', compact('order'));
     }
 
     public function update(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'name'  => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $request->user()->id],
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,'.$request->user()->id],
             'phone' => ['nullable', 'string', 'max:20'],
         ]);
 
@@ -52,7 +67,7 @@ class ProfileController extends Controller
     {
         $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password'         => ['required', Password::defaults(), 'confirmed'],
+            'password' => ['required', Password::defaults(), 'confirmed'],
         ]);
 
         $request->user()->update([
@@ -65,16 +80,16 @@ class ProfileController extends Controller
     public function storeAddress(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'name'     => ['required', 'string', 'max:255'],
-            'phone'    => ['required', 'string', 'max:20'],
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'max:20'],
             'province' => ['required', 'string', 'max:255'],
             'district' => ['required', 'string', 'max:255'],
-            'ward'     => ['required', 'string', 'max:255'],
-            'street'   => ['required', 'string', 'max:500'],
+            'ward' => ['required', 'string', 'max:255'],
+            'street' => ['required', 'string', 'max:500'],
         ]);
 
         $data['user_id'] = $request->user()->id;
-        $data['is_default'] = !$request->user()->addresses()->exists();
+        $data['is_default'] = ! $request->user()->addresses()->exists();
 
         $request->user()->addresses()->create($data);
 

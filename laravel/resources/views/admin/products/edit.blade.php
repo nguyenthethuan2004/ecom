@@ -50,15 +50,28 @@
             <div class="bg-white rounded-xl shadow-sm p-6 space-y-4">
                 <h3 class="font-semibold text-gray-700 border-b pb-3">Hình ảnh</h3>
                 @if($product->images->isNotEmpty())
-                    <div class="flex flex-wrap gap-3 mb-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
                         @foreach($product->images as $image)
-                            <div class="relative group">
+                            <div class="rounded-xl border border-gray-200 bg-gray-50/50 p-2.5 shadow-sm">
                                 <img src="{{ $image->image_url }}" alt=""
-                                     class="w-20 h-20 rounded-lg object-cover border border-gray-200">
-                                <label class="absolute inset-0 flex items-end justify-center pb-1 bg-black/40 rounded-lg opacity-0 group-hover:opacity-100 transition cursor-pointer">
-                                    <input type="checkbox" name="delete_images[]" value="{{ $image->id }}" class="mr-1 w-3 h-3">
-                                    <span class="text-white text-xs">Xóa</span>
-                                </label>
+                                     class="w-full h-28 rounded-lg object-cover border border-gray-200 bg-white">
+                                <div class="mt-2.5 flex items-center justify-between gap-2">
+                                    <label class="inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs cursor-pointer transition {{ $image->is_primary ? 'border-blue-300 bg-blue-50 text-blue-700' : 'border-gray-300 bg-white text-gray-700 hover:border-blue-300 hover:text-blue-700' }}">
+                                        <input type="radio"
+                                               name="primary_image_id"
+                                               value="{{ $image->id }}"
+                                               {{ $image->is_primary ? 'checked' : '' }}
+                                               class="w-3.5 h-3.5 text-blue-600 border-gray-300 focus:ring-blue-500">
+                                        <span class="font-medium">Ảnh chính</span>
+                                    </label>
+                                    <label class="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-white px-2.5 py-1 text-xs text-red-600 cursor-pointer hover:bg-red-50 transition">
+                                        <input type="checkbox"
+                                               name="delete_images[]"
+                                               value="{{ $image->id }}"
+                                               class="w-3.5 h-3.5 text-red-600 border-gray-300 focus:ring-red-500">
+                                        <span>Xóa ảnh</span>
+                                    </label>
+                                </div>
                             </div>
                         @endforeach
                     </div>
@@ -177,7 +190,7 @@
                             </div>
                         </div>
                     </template>
-                    <p x-show="variants.length === 0" class="text-sm text-gray-400">Chưa có biến thể — nhấn &quot;Thêm biến thể&quot;.</p>
+                    <p x-show="variants.length === 0" class="text-sm text-gray-400">Chưa có biến thể - nhấn &quot;Thêm biến thể&quot;.</p>
                 </div>
             </div>
         </div>
@@ -188,7 +201,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Danh mục</label>
                     <select name="category_id" class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm">
-                        <option value="">— Chọn danh mục —</option>
+                        <option value="">-- Chọn danh mục --</option>
                         @foreach($categories as $cat)
                             <option value="{{ $cat->id }}" {{ old('category_id', $product->category_id) == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
                         @endforeach
@@ -197,7 +210,7 @@
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Thương hiệu</label>
                     <select name="brand_id" class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-sm">
-                        <option value="">— Chọn thương hiệu —</option>
+                        <option value="">-- Chọn thương hiệu --</option>
                         @foreach($brands as $brand)
                             <option value="{{ $brand->id }}" {{ old('brand_id', $product->brand_id) == $brand->id ? 'selected' : '' }}>{{ $brand->name }}</option>
                         @endforeach

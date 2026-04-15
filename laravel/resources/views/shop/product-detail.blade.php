@@ -248,6 +248,18 @@
         @endif
     </div>
 
+
+    {{-- Frequently Bought Together --}}
+    @if(isset($alsoBoughtProducts) && $alsoBoughtProducts->count())
+        <section class="mt-8">
+            <h2 class="text-xl font-bold text-gray-900 mb-6">Khách thường mua cùng</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-5">
+                @foreach($alsoBoughtProducts as $suggested)
+                    @include('shop.partials.product-card', ['product' => $suggested])
+                @endforeach
+            </div>
+        </section>
+    @endif
     {{-- Related Products --}}
     @if($relatedProducts->count())
         <section class="mt-8">

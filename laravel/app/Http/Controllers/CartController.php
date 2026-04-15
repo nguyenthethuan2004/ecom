@@ -4,10 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\CartItem;
 use App\Models\ProductVariant;
+use App\Models\UserItemEvent;
+use App\Services\RecommendationClientService;
 use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
+    public function __construct(private RecommendationClientService $recommendationService) {}
+
     public function index(Request $request)
     {
         $user = $request->user();
@@ -27,13 +31,13 @@ class CartController extends Controller
     {
         $data = $request->validate([
             'variant_id' => ['required', 'integer', 'exists:product_variants,id'],
-            'quantity'   => ['required', 'integer', 'min:1', 'max:99'],
+            'quantity' => ['required', 'integer', 'min:1', 'max:99'],
         ], [
             'variant_id.required' => 'Vui lòng chọn phân loại sản phẩm.',
-            'variant_id.exists'   => 'Phân loại đã chọn không hợp lệ.',
-            'quantity.required'   => 'Vui lòng chọn số lượng.',
-            'quantity.min'        => 'Số lượng tối thiểu là 1.',
-            'quantity.max'        => 'Số lượng tối đa là 99.',
+            'variant_id.exists' => 'Phân loại đã chọn không hợp lệ.',
+            'quantity.required' => 'Vui lòng chọn số lượng.',
+            'quantity.min' => 'Số lượng tối thiểu là 1.',
+            'quantity.max' => 'Số lượng tối đa là 99.',
         ]);
 
         $variant = ProductVariant::query()
@@ -74,15 +78,28 @@ class CartController extends Controller
         if ($existing) {
             $existing->update([
                 'quantity' => $newQty,
-                'price'    => $variant->price,
+                'price' => $variant->price,
             ]);
         } else {
             $cart->items()->create([
                 'product_variant_id' => $variant->id,
-                'quantity'           => $newQty,
-                'price'              => $variant->price,
+                'quantity' => $newQty,
+                'price' => $variant->price,
             ]);
         }
+
+        UserItemEvent::create([
+            'user_id' => $user->id,
+            'session_id' => $request->session()->getId(),
+            'product_id' => $variant->product_id,
+            'event_type' => 'add_to_cart',
+            'weight' => 3,
+            'meta_json' => ['quantity' => $qty],
+            'occurred_at' => now(),
+        ]);
+
+        // User vừa có hành vi mới, xoá cache để lần tải sau nhận gợi ý mới ngay.
+        $this->recommendationService->invalidateHomeCache($user->id, $request->session()->getId());
 
         return back()->with('success', 'Đã thêm vào giỏ hàng.');
     }
@@ -99,8 +116,8 @@ class CartController extends Controller
             'quantity' => ['required', 'integer', 'min:1', 'max:99'],
         ], [
             'quantity.required' => 'Vui lòng chọn số lượng.',
-            'quantity.min'      => 'Số lượng tối thiểu là 1.',
-            'quantity.max'      => 'Số lượng tối đa là 99.',
+            'quantity.min' => 'Số lượng tối thiểu là 1.',
+            'quantity.max' => 'Số lượng tối đa là 99.',
         ]);
 
         $variant = $item->productVariant()->with('inventory')->first();
@@ -116,7 +133,7 @@ class CartController extends Controller
 
         $item->update([
             'quantity' => $qty,
-            'price'    => $variant->price,
+            'price' => $variant->price,
         ]);
 
         return back()->with('success', 'Đã cập nhật giỏ hàng.');

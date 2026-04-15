@@ -2,15 +2,15 @@
 
 namespace App\Providers;
 
-use App\Models\MenuItem;
 use App\Models\AiChatSetting;
 use App\Models\Cart;
+use App\Models\MenuItem;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -29,7 +29,17 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         RateLimiter::for('ai-chat', function (Request $request) {
-            return Limit::perMinutes(5, 30)->by($request->ip());
+            $max = (int) env('AI_CHAT_RATE_MAX', 60);
+            if ($max <= 0) {
+                return Limit::none();
+            }
+
+            $seconds = (int) env('AI_CHAT_RATE_SECONDS', 300);
+            if ($seconds < 1) {
+                $seconds = 300;
+            }
+
+            return (new Limit('', $max, $seconds))->by($request->ip());
         });
 
         View::composer('layouts.shop', function ($view) {

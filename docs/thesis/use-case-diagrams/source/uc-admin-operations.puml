@@ -1,0 +1,56 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Quan tri vien" as Admin
+
+rectangle "Phan he quan tri" {
+  (Dang nhap admin) as UC_AdminAuth
+  (Xem dashboard) as UC_Dashboard
+  (Quan ly danh muc) as UC_Category
+  (Quan ly thuong hieu) as UC_Brand
+  (Quan ly san pham) as UC_Product
+  (Quan ly kho) as UC_Inventory
+  (Quan ly nha cung cap) as UC_Supplier
+  (Nhap/xuat ton kho) as UC_Stock
+  (Quan ly don hang) as UC_Order
+  (Cap nhat trang thai don) as UC_OrderStatus
+  (Quan ly coupon) as UC_Coupon
+  (Quan ly thue) as UC_Tax
+  (Quan ly van chuyen va phi) as UC_Shipping
+  (Quan ly menu) as UC_Menu
+  (Quan ly nguoi dung) as UC_User
+  (Phan quyen / khoa mo user) as UC_UserRoleActive
+  (Kiem duyet danh gia) as UC_Review
+  (Xem activity logs) as UC_ActivityLog
+  (Xem bao cao) as UC_Report
+  (Nhap chi phi theo ky) as UC_FinancialInput
+  (Cau hinh AI chatbox) as UC_AiConfig
+}
+
+Admin --> UC_AdminAuth
+Admin --> UC_Dashboard
+Admin --> UC_Category
+Admin --> UC_Brand
+Admin --> UC_Product
+Admin --> UC_Inventory
+Admin --> UC_Supplier
+Admin --> UC_Stock
+Admin --> UC_Order
+Admin --> UC_Coupon
+Admin --> UC_Tax
+Admin --> UC_Shipping
+Admin --> UC_Menu
+Admin --> UC_User
+Admin --> UC_Review
+Admin --> UC_ActivityLog
+Admin --> UC_Report
+Admin --> UC_AiConfig
+
+UC_Inventory .> UC_Supplier : <<include>>
+UC_Inventory .> UC_Stock : <<include>>
+UC_Order .> UC_OrderStatus : <<include>>
+UC_User .> UC_UserRoleActive : <<include>>
+UC_Report .> UC_FinancialInput : <<include>>
+
+@enduml

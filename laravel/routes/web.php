@@ -1,26 +1,33 @@
 <?php
 
-use App\Http\Controllers\CheckoutController;
-use App\Http\Controllers\CartController;
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\ShopController;
-use App\Http\Controllers\Admin\DashboardController;
-use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\AiChatSettingController;
 use App\Http\Controllers\Admin\BrandController;
-use App\Http\Controllers\Admin\ProductController;
-use App\Http\Controllers\Admin\InventoryController;
-use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CouponController;
-use App\Http\Controllers\Admin\TaxController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FinancialPeriodInputController;
+use App\Http\Controllers\Admin\InventoryController;
+use App\Http\Controllers\Admin\MenuController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ReportController;
-use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\ReviewController;
 use App\Http\Controllers\Admin\ShippingController;
-use App\Http\Controllers\Admin\MenuController;
-use App\Http\Controllers\Admin\AiChatSettingController;
-use App\Http\Controllers\Admin\FinancialPeriodInputController;
-use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\TaxController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\Api\ChatHistoryController;
+use App\Http\Controllers\PaymentWebhookController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ShopController;
 use Illuminate\Support\Facades\Route;
+
+// IPN / webhook thanh toán (không CSRF, không auth)
+Route::get('/thanh-toan/vnpay/ipn', [PaymentWebhookController::class, 'vnpayIpn'])->name('payment.vnpay.ipn');
+Route::post('/thanh-toan/momo/ipn', [PaymentWebhookController::class, 'momoIpn'])->name('payment.momo.ipn');
+Route::post('/thanh-toan/sepay/ipn', [PaymentWebhookController::class, 'sepayIpn'])->name('payment.sepay.ipn');
 
 // Shop Frontend
 Route::get('/', [ShopController::class, 'home'])->name('home');
@@ -30,6 +37,7 @@ Route::get('/danh-muc/{slug}', [ShopController::class, 'category'])->name('shop.
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::get('/profile/don-hang/{order}', [ProfileController::class, 'showOrder'])->name('profile.orders.show');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
     Route::post('/profile/address', [ProfileController::class, 'storeAddress'])->name('profile.address.store');
@@ -50,6 +58,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/thanh-toan/coupon', [CheckoutController::class, 'applyCoupon'])->name('checkout.apply-coupon');
     Route::post('/thanh-toan/shipping', [CheckoutController::class, 'calculateShipping'])->name('checkout.calculate-shipping');
     Route::get('/thanh-toan/thanh-cong/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
+    Route::get('/thanh-toan/thanh-toan-lai/{order}', [CheckoutController::class, 'retryPayment'])->name('checkout.retry-payment');
+
+    Route::get('/thanh-toan/vnpay/return', [PaymentWebhookController::class, 'vnpayReturn'])->name('payment.vnpay.return');
+    Route::get('/thanh-toan/momo/return', [PaymentWebhookController::class, 'momoReturn'])->name('payment.momo.return');
+    Route::get('/thanh-toan/sepay/return', [PaymentWebhookController::class, 'sepayReturn'])->name('payment.sepay.return');
+
+    // Chat history (đăng nhập)
+    Route::get('/api/chat/history', [ChatHistoryController::class, 'latest'])->name('chat.history.latest');
 });
 
 // Admin Routes

@@ -1,0 +1,25 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor "Khach hang" as Customer
+actor "Quan tri vien" as Admin
+actor "Dich vu AI/LLM" as AiService
+
+rectangle " " {
+  (Gui cau hoi tu van) as UC_Ask
+  (Nhan phan hoi tu chatbot) as UC_Reply
+  (Lay ngu canh san pham) as UC_Context
+  (Goi API chat) as UC_CallApi
+  (Cau hinh chatbot AI) as UC_Config
+}
+
+Customer --> UC_Ask
+UC_Ask .> UC_Context : <<include>>
+UC_Ask .> UC_CallApi : <<include>>
+UC_CallApi --> AiService
+UC_Reply <.. UC_Ask : <<result>>
+
+Admin --> UC_Config
+
+@enduml

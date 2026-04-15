@@ -1,0 +1,27 @@
+﻿services:
+  laravel-app:
+    image: php:8.3-cli
+    working_dir: /var/www/laravel
+    volumes:
+      - ./laravel:/var/www/laravel
+    command: sh -c "php artisan serve --host=0.0.0.0 --port=8000"
+    ports:
+      - "8000:8000"
+
+  recsys-service:
+    build:
+      context: ./recsys-service
+      dockerfile: Dockerfile
+    environment:
+      - LARAVEL_BASE_URL=http://laravel-app:8000
+      - LARAVEL_INTERNAL_TOKEN=${RECOMMENDATION_INTERNAL_TOKEN:-}
+    ports:
+      - "8001:8001"
+    depends_on:
+      - laravel-app
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"

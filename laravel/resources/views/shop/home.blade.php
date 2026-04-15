@@ -76,6 +76,46 @@
         </section>
     @endif
 
+
+    {{-- Personalized Recommendations --}}
+    @if(isset($recommendedProducts) && $recommendedProducts->count())
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-900">Dành cho bạn</h2>
+                    <p class="text-sm text-gray-500 mt-1">Gợi ý dựa trên hành vi gần đây của bạn</p>
+                </div>
+                <a href="{{ route('shop.products') }}" class="text-sm font-medium text-rose-600 hover:text-rose-800 transition">Khám phá thêm &rarr;</a>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                @foreach($recommendedProducts as $product)
+                    @include('shop.partials.product-card', ['product' => $product])
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    {{-- Top Selling Fallback --}}
+    @if(isset($topSellingProducts) && $topSellingProducts->count())
+        <section class="bg-white py-12">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between mb-8">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">Bán chạy theo đơn hàng</h2>
+                        <p class="text-sm text-gray-500 mt-1">Top sản phẩm được mua nhiều trong thời gian gần đây</p>
+                    </div>
+                    <a href="{{ route('shop.products', ['sort' => 'popular']) }}" class="text-sm font-medium text-rose-600 hover:text-rose-800 transition">Xem thêm &rarr;</a>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+                    @foreach($topSellingProducts as $product)
+                        @include('shop.partials.product-card', ['product' => $product])
+                    @endforeach
+                </div>
+            </div>
+        </section>
+    @endif
     {{-- Latest Products --}}
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div class="flex items-center justify-between mb-8">

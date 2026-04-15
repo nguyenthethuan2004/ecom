@@ -8,20 +8,24 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>
-<body class="bg-gray-100 min-h-screen" x-data="{ sidebarOpen: true }">
+<body class="bg-gray-100 min-h-screen" x-data="{ sidebarOpen: true, mobileSidebarOpen: false }">
     <div class="flex">
+        <div x-show="mobileSidebarOpen"
+             @click="mobileSidebarOpen = false"
+             class="fixed inset-0 z-40 bg-black/40 lg:hidden"
+             x-cloak></div>
         {{-- Sidebar --}}
         @include('admin.partials.sidebar')
 
         {{-- Main area --}}
         <div class="flex-1 flex flex-col min-h-screen transition-all duration-300"
-             :class="sidebarOpen ? 'ml-64' : 'ml-16'">
+             :class="sidebarOpen ? 'lg:ml-64' : 'lg:ml-16'">
 
             {{-- Topbar --}}
             @include('admin.partials.topbar')
 
             {{-- Content --}}
-            <main class="flex-1 p-6">
+            <main class="flex-1 p-4 sm:p-6">
                 <div id="global-ajax-toast" class="hidden fixed top-5 left-1/2 -translate-x-1/2 z-50 max-w-md px-4 py-3 rounded-lg shadow-lg text-sm font-medium"></div>
                 @if(session('success'))
                     <div class="js-auto-dismiss-alert bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg mb-5 flex items-center gap-2 transition-opacity duration-500">

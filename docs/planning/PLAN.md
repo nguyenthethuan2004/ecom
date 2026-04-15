@@ -65,50 +65,104 @@ graph TB
 - **Admin:** Tự build với Blade (hoặc Filament nếu muốn nhanh)
 - **SEO:** artesaos/seotools package
 
-## Cấu trúc thư mục Laravel
+## Cấu trúc dự án (workspace `ecom/`)
+
+Repo là **monorepo nhẹ**: ứng dụng chính nằm trong `laravel/`, kèm dịch vụ gợi ý Python tách riêng và các thư mục hỗ trợ AI/Cursor.
 
 ```
-ecom/
+ecom/                              # Gốc Git / workspace
+├── DOCUMENTATION.md               # Mục lục nhanh → docs/
+├── docs/                          # Tài liệu dự án — xem docs/README.md
+│   ├── planning/                  # PLAN.md, recomment.md
+│   ├── thesis/                    # Luận văn / bản thảo (luan-van.md)
+│   ├── payment/                   # SePay / VNPay / MoMo
+│   └── guides/                    # AI chatbox, storage, admin ảnh
+├── laravel/                       # Ứng dụng Laravel (shop + admin + API)
+├── recsys-service/                # Dịch vụ gợi ý (Python / FastAPI, model, pipelines)
+├── memory/                        # Ghi chú theo ngày (agent continuity)
+├── .cursor/                       # Rules, skills Cursor (skills trong .cursor/skills/)
+├── package.json                   # Meta ở root (nếu dùng tooling chung)
+├── docker-compose.rec.yml         # Compose gợi ý / tích hợp (theo tên file)
+└── AGENTS.md, USER.md, ...        # Ngữ cảnh agent (không commit secrets); giữ ở root
+```
+
+### Cấu trúc `laravel/` (ứng dụng chính)
+
+```
+laravel/
 ├── app/
-│   ├── Enums/              # OrderStatus, PaymentMethod, StockMovementType...
-│   ├── Events/             # OrderPlaced, PaymentCompleted...
+│   ├── Console/Commands/          # Artisan: seed views, retrain recommendations, ...
+│   ├── Enums/
+│   ├── Events/                    # Broadcasting / domain events (nếu dùng)
 │   ├── Http/
 │   │   ├── Controllers/
-│   │   │   ├── Admin/      # Admin controllers
-│   │   │   ├── Auth/       # Login, Register (Breeze)
-│   │   │   └── ...         # Shop controllers
+│   │   │   ├── Admin/             # CRUD admin: Product, Order, Inventory, Report, AiChatSetting, ...
+│   │   │   ├── Api/               # API: Chat, Recommendation client-facing
+│   │   │   ├── Auth/              # Breeze
+│   │   │   ├── CartController.php
+│   │   │   ├── CheckoutController.php
+│   │   │   ├── ProfileController.php
+│   │   │   └── ShopController.php # Trang công khai (home, danh mục, chi tiết SP)
 │   │   ├── Middleware/
-│   │   └── Requests/       # Form Request validation
-│   ├── Listeners/          # SendOrderEmail, UpdateInventory...
-│   ├── Models/             # Eloquent models
-│   ├── Services/           # Business logic
-│   │   ├── PaymentService.php
-│   │   ├── Payment/        # VNPayGateway, MoMoGateway, CODGateway
-│   │   ├── CartService.php
-│   │   ├── OrderService.php
-│   │   ├── TaxService.php
-│   │   ├── ReportService.php
-│   │   └── SeoService.php
-│   ├── Observers/          # Model observers
-│   └── Jobs/               # Queue jobs
+│   │   └── Requests/              # Form Request (Admin/ProductRequest, ...)
+│   ├── Models/                    # Eloquent (Product, Order, UserItemEvent, AiChatSetting, ...)
+│   ├── Providers/
+│   ├── Services/                  # AiProductContextService, CheckoutService, RecommendationClientService, ...
+│   ├── Support/                   # PublicStorage (URL ảnh /storage), helpers
+│   └── View/
+├── bootstrap/
+├── config/                        # ai.php, broadcasting, cors, recommendation, reverb, ...
 ├── database/
 │   ├── migrations/
 │   ├── seeders/
 │   └── factories/
+├── public/
+│   ├── build/                     # Vite build (CSS/JS)
+│   ├── js/                        # Script tĩnh (vd. widget chat)
+│   └── uploads/                   # Upload công khai (nếu dùng)
 ├── resources/
+│   ├── js/                        # echo.js, entry Vite
+│   ├── css/
 │   └── views/
-│       ├── layouts/        # app.blade.php, admin.blade.php
-│       ├── components/     # Blade components
-│       ├── shop/           # Trang shop (home, product, cart, checkout...)
-│       ├── admin/          # Trang admin (dashboard, products, orders...)
-│       ├── auth/           # Login, register (Breeze)
-│       └── emails/         # Email templates
+│       ├── layouts/               # layouts shop + admin
+│       ├── components/
+│       ├── shop/                  # Trang khách: home, product-detail, ...
+│       ├── admin/                 # admin/dashboard, products, orders, ai-chat, ...
+│       ├── auth/
+│       └── profile/
 ├── routes/
-│   ├── web.php             # Web routes
-│   └── admin.php           # Admin routes (prefix: /admin)
-└── public/
-    └── uploads/            # Uploaded images
+│   ├── web.php                    # Shop + admin (prefix /admin) + profile/cart/checkout
+│   ├── api.php                    # REST API (chat, recommendation, ...)
+│   ├── channels.php               # Broadcasting
+│   ├── console.php
+│   └── auth.php                   # Breeze
+├── scripts/                       # Script hỗ trợ (nếu có)
+├── storage/                       # app, framework, logs
+├── tests/
+├── artisan
+├── composer.json
+├── package.json / vite.config.js
+└── tailwind.config.js
 ```
+
+### Cấu trúc `recsys-service/` (gợi ý)
+
+```
+recsys-service/
+├── app/                           # FastAPI hoặc entry Python
+├── eval/                          # Đánh giá model
+├── pipelines/                     # Pipeline huấn luyện / xử lý
+├── storage/                     # products.json, model weights (bpr_model.json, ...)
+├── requirements.txt
+├── Dockerfile
+└── .venv/                         # Môi trường local (thường không commit)
+```
+
+### Ghi chú định tuyến
+
+- **Web UI & Admin:** khai báo trong `routes/web.php` (shop công khai + nhóm `/admin` + giỏ/checkout khi đăng nhập).
+- **API (JSON):** `routes/api.php` — chat AI, recommendation, CORS theo `config/cors.php`.
+- **Realtime (nếu bật):** `config/reverb.php`, `routes/channels.php`, `resources/js/echo.js`.
 
 ---
 
@@ -263,63 +317,133 @@ stateDiagram-v2
 
 ### Module 8: Thanh toán Online (Payment)
 
-**Models:** `Payment`, `Refund`
+**Hiện trạng đã có trong codebase:**
+- Enum phương thức thanh toán đã hỗ trợ `vnpay`, `momo`, `cod`.
+- `CheckoutService::placeOrder()` đã tạo `Order` và trừ kho ngay sau khi đặt đơn.
+- Bảng `payments` + model `Payment` đã có cấu trúc nền tảng để lưu trạng thái giao dịch.
+- Chưa có flow redirect cổng thanh toán, callback và IPN server-to-server.
 
-**Migration:**
-- payments: order_id, method (enum: vnpay/momo/cod), amount, transaction_id, status (pending/completed/failed/refunded), paid_at, raw_response
-- refunds: payment_id, amount, reason, status, refunded_at
+#### 8.1 Luồng checkout hiện tại và điểm hook cần chèn
 
-**Thiết kế:** Sử dụng **Strategy Pattern** cho đa cổng thanh toán
+1. User chọn địa chỉ + ship + payment tại `/thanh-toan`.
+2. Submit form vào `POST /thanh-toan/dat-hang` (`CheckoutController@placeOrder`).
+3. Service tạo order + items + trừ kho + xóa giỏ.
+4. Redirect thẳng `checkout.success`.
+
+**Điểm cần thay đổi:**
+- Với `cod`: giữ flow hiện tại.
+- Với `vnpay|momo`: sau khi tạo order, **không đi success ngay**; tạo `payment` ở trạng thái `pending`, sau đó redirect sang gateway.
+- Thành công cuối cùng phải xác nhận qua **IPN hợp lệ** (không dựa vào mỗi redirect browser).
+
+#### 8.2 Kiến trúc đề xuất theo Service Layer
+
+**Thư mục mới (đề xuất):** `app/Services/Payment/`
 
 ```php
-interface PaymentGateway {
-    public function createPaymentUrl(Order $order): string;
-    public function handleCallback(Request $request): PaymentResult;
-    public function refund(Payment $payment, float $amount): RefundResult;
+interface PaymentGatewayInterface
+{
+    public function createPayment(Order $order, Payment $payment): PaymentInitResult;
+    public function verifyReturn(array $payload): PaymentVerifyResult;
+    public function verifyIpn(array $payload): PaymentVerifyResult;
 }
+```
 
-class VNPayGateway implements PaymentGateway { ... }
-class MoMoGateway implements PaymentGateway { ... }
-class CODGateway implements PaymentGateway { ... }
+```php
+final class PaymentService
+{
+    // Điều phối chung cho CheckoutController
+    // - initPaymentForOrder()
+    // - handleGatewayReturn()
+    // - handleGatewayIpn()
+    // - markCompleted()/markFailed() idempotent
+}
 ```
 
 ```mermaid
-classDiagram
-    class PaymentGateway {
-        <<interface>>
-        +createPaymentUrl(order) string
-        +handleCallback(request) PaymentResult
-        +refund(payment, amount) RefundResult
-    }
-
-    class VNPayGateway {
-        +createPaymentUrl(order)
-        +handleCallback(request)
-        +refund(payment, amount)
-    }
-
-    class MoMoGateway {
-        +createPaymentUrl(order)
-        +handleCallback(request)
-        +refund(payment, amount)
-    }
-
-    class CODGateway {
-        +createPaymentUrl(order)
-        +handleCallback(request)
-        +refund(payment, amount)
-    }
-
-    PaymentGateway <|.. VNPayGateway
-    PaymentGateway <|.. MoMoGateway
-    PaymentGateway <|.. CODGateway
+flowchart LR
+    checkoutController[CheckoutController] --> checkoutService[CheckoutService]
+    checkoutService --> orderDb[(orders,order_items)]
+    checkoutController --> paymentService[PaymentService]
+    paymentService --> paymentDb[(payments)]
+    paymentService --> vnpayGateway[VnpayGatewayService]
+    paymentService --> momoGateway[MomoGatewayService]
+    vnpayGateway --> vnpayApi[VNPay]
+    momoGateway --> momoApi[MoMo]
 ```
 
-**Routes:**
-- `POST /checkout/pay` - Bắt đầu thanh toán -> redirect VNPay/MoMo
-- `GET /payment/vnpay/callback` - VNPay trả về
-- `GET /payment/momo/callback` - MoMo trả về
-- `POST /admin/orders/{id}/confirm-cod` - Admin xác nhận COD
+**Nguyên tắc:**
+- Controller mỏng, chỉ điều hướng HTTP.
+- Tất cả logic payment signature, mapping mã lỗi, idempotency nằm ở service.
+- Dùng `config/payment.php`, `config/services.php` + biến môi trường cho sandbox/prod.
+
+#### 8.3 Route/Callback/IPN đặc tả
+
+**Web routes (return URL):**
+- `GET /thanh-toan/vnpay/return` -> hiển thị trạng thái tạm cho user.
+- `GET /thanh-toan/momo/return` -> hiển thị trạng thái tạm cho user.
+
+**IPN routes (server-to-server):**
+- `GET|POST /thanh-toan/vnpay/ipn` (theo yêu cầu gateway).
+- `POST /thanh-toan/momo/ipn` (JSON, trả HTTP 204 nhanh).
+
+**Quy tắc xử lý callback/IPN:**
+1. Verify chữ ký trước khi làm gì khác.
+2. Đối chiếu bắt buộc: mã đơn (`orderId`/`vnp_TxnRef`), số tiền, merchant code.
+3. Chỉ cho phép cập nhật trạng thái theo hướng tiến (pending -> completed/failed).
+4. Ghi `raw_response` đã làm sạch dữ liệu nhạy cảm.
+
+#### 8.4 Mapping trạng thái đề xuất
+
+**Payment status (`payments.status`):**
+- `pending`: tạo đơn xong, chưa xác thực thành công.
+- `completed`: IPN hợp lệ + mã thành công (`VNPay: response/transaction status 00`, `MoMo: resultCode=0`).
+- `failed`: callback/IPN hợp lệ nhưng giao dịch thất bại.
+- `refunded`: đã hoàn tiền.
+
+**Order status (`orders.status`):**
+- Đơn online khởi tạo: `pending`.
+- Sau IPN thành công: `confirmed` (hoặc `processing` nếu muốn tự động cao hơn).
+- IPN thất bại/hủy: giữ `pending` hoặc chuyển `cancelled` theo policy vận hành.
+
+#### 8.5 Yêu cầu bảo mật và idempotency
+
+- **VNPay:** validate `vnp_SecureHash`, dùng `vnp_TxnRef` làm khóa đối chiếu đơn.
+- **MoMo:** validate HMAC SHA256 theo đúng field order, kiểm tra `resultCode`.
+- Chống xử lý lặp:
+  - unique index cho `payments.transaction_id` (khi đã có).
+  - lock theo `order_id` khi cập nhật trạng thái.
+  - nếu payment đã `completed`, IPN retry chỉ trả ack thành công, không ghi đè.
+
+#### 8.6 Test matrix (sandbox + automated test)
+
+**Unit tests:**
+- Tạo/verify chữ ký VNPay.
+- Tạo/verify chữ ký MoMo.
+- Mapping mã lỗi -> trạng thái nội bộ.
+
+**Feature tests:**
+- COD vẫn đi success bình thường.
+- VNPay return thành công nhưng chưa có IPN -> không finalize sai.
+- VNPay IPN thành công -> payment completed + order confirmed.
+- MoMo IPN `resultCode != 0` -> payment failed.
+- Signature sai / amount mismatch -> từ chối cập nhật.
+- IPN gửi lặp nhiều lần -> không double update.
+
+**UAT sandbox checklist:**
+- Full flow: checkout -> redirect -> thanh toán -> return -> IPN -> trang trạng thái.
+- Test case user đóng tab sau thanh toán nhưng IPN vẫn cập nhật đúng.
+- Test timeout/retry IPN.
+
+#### 8.7 Checklist triển khai thực tế trong repo
+
+- [ ] Tạo `app/Services/Payment/PaymentGatewayInterface.php`.
+- [ ] Tạo `VnpayGatewayService` + `MomoGatewayService`.
+- [ ] Tạo `PaymentService` điều phối.
+- [ ] Bổ sung `PaymentController` hoặc mở rộng `CheckoutController` cho return/IPN.
+- [ ] Thêm routes payment return + IPN trong `routes/web.php` (và `api.php` nếu cần).
+- [ ] Bổ sung config/env cho sandbox và production.
+- [ ] Viết unit/feature tests cho signature, callback, IPN idempotency.
+- [ ] Bổ sung log/monitoring cho payment events.
 
 ---
 

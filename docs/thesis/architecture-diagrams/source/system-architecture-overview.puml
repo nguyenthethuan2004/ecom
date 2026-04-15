@@ -1,0 +1,77 @@
+@startuml architecture-overview
+top to bottom direction
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam wrapWidth 200
+skinparam ranksep 48
+skinparam nodesep 28
+skinparam linetype ortho
+
+package "Presentation Layer" as Presentation {
+  together {
+    component "Shop UI" as ShopUI
+    component "Admin UI" as AdminUI
+    component "Chat Widget" as ChatWidget
+  }
+}
+
+package "Application Layer" as Application {
+  component "Routes + Middleware" as Routes
+  component "Controllers" as Controllers
+  component "Services" as Services
+  component "Authentication" as Auth
+  component "Realtime" as Realtime
+  Routes -[hidden]down- Controllers
+  Controllers -[hidden]right- Auth
+  Controllers -[hidden]down- Services
+  Services -[hidden]right- Realtime
+  Auth -[hidden]left- Realtime
+}
+
+package "Tich hop ben thu ba" as External {
+  together {
+    cloud "Payment Gateway" as PayGateway
+    cloud "AI Chat (LLM)" as AIProvider
+  }
+}
+
+package "Dich vu goi y san pham" as RecInternal {
+  component "recsys-service" as RecService
+}
+
+package "Data Layer" as DataLayer {
+  database "Co so du lieu nghiep vu" as DBBiz
+  database "Du lieu hanh vi nguoi dung" as DBEvents
+  DBBiz -[hidden]right- DBEvents
+}
+
+Presentation -[hidden]down- Application
+Application -[hidden]down- DataLayer
+Services -[hidden]down- DataLayer
+Controllers -[hidden]down- DataLayer
+Services -[hidden]down- DBBiz
+
+Application -[hidden]right- External
+External -[hidden]right- RecInternal
+
+ShopUI --> Routes
+AdminUI --> Routes
+ChatWidget --> Routes
+
+Routes --> Auth
+Routes --> Controllers
+Controllers --> Services
+Controllers --> DBBiz
+Controllers --> DBEvents
+Services --> DBBiz
+Services --> DBEvents
+
+Services --> PayGateway
+Services --> AIProvider
+Services --> RecService
+
+Services ..> Realtime
+Realtime ..> Presentation
+
+@enduml
